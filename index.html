@@ -244,9 +244,10 @@ drag for a line.</p>
   <span class="sep"></span>
   <div class="grp">
     <button class="tool" id="t-draw" data-tool="draw" aria-pressed="true" title="Draw (1)">draw</button>
-    <button class="tool" id="t-rake" data-tool="rake" aria-pressed="false" title="Rake (2)">rake</button>
-    <button class="tool" id="t-flower" data-tool="flower" aria-pressed="false" title="Flower (3)">flower</button>
-    <button class="tool" id="t-star" data-tool="star" aria-pressed="false" title="Star (4)">star</button>
+    <button class="tool" id="t-circle" data-tool="circle" aria-pressed="false" title="Circle (2)">circle</button>
+    <button class="tool" id="t-rake" data-tool="rake" aria-pressed="false" title="Rake (3)">rake</button>
+    <button class="tool" id="t-flower" data-tool="flower" aria-pressed="false" title="Flower (4)">flower</button>
+    <button class="tool" id="t-star" data-tool="star" aria-pressed="false" title="Star (5)">star</button>
   </div>
   <span class="sep"></span>
   <button id="clear" title="Clear the page">clear</button>
@@ -1120,6 +1121,7 @@ let tool = 'draw', ptr = null;
 const R_MAX = () => Math.min(W, H) * 0.48;
 const hints = {
   draw: 'tap for a dot. hold for a circle.\ndrag for a line.',
+  circle: '',
   rake: '',
   flower: '',
   star: ''
@@ -1212,7 +1214,9 @@ function onDown(e){
   ptr = {id: e.pointerId, x0: x, y0: y, x, y, lastT: e.timeStamp, speed: 0, mode: 'pending',
          s: null, voice: null, pad: null, timer: null, holdStart: 0, lastTip: null, lastTick: 0, ticks: 0};
   document.body.classList.add('started');
-  if (tool === 'draw'){
+  if (tool === 'circle' || (tool === 'draw' && e.shiftKey)){
+    startHold();                                 // the circle tool, or shift in draw mode: a circle right away, growing while held
+  } else if (tool === 'draw'){
     ptr.timer = setTimeout(startHold, HOLD_MS);
   } else if (tool === 'rake'){
     ptr.mode = 'rake';
@@ -1341,7 +1345,7 @@ addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){ e.preventDefault(); redo(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (k === 'd' || k === '1') setTool('draw'); else if (k === 'r' || k === '2') setTool('rake'); else if (k === 'f' || k === '3') setTool('flower'); else if (k === 's' || k === '4') setTool('star'); else if (k === 'g') setGrid($('grid').hidden);
+  if (k === 'd' || k === '1') setTool('draw'); else if (k === 'c' || k === '2') setTool('circle'); else if (k === 'r' || k === '3') setTool('rake'); else if (k === 'f' || k === '4') setTool('flower'); else if (k === 's' || k === '5') setTool('star'); else if (k === 'g') setGrid($('grid').hidden);
 });
 
 /* ---------- first-visit tour: a few short steps, each pointing at what it explains ---------- */
@@ -1351,7 +1355,7 @@ const Tour = (() => {
   const q = (...sels) => () => sels.map(x => document.querySelector(x)).filter(Boolean);
   const STEPS = [
     {mode: 'big', lines: () => [touch() ? 'tap for a dot' : 'click for a dot', 'hold for a circle', 'drag for a line']},
-    {mode: 'head', target: q('.bar .grp'), lines: () => touch() ? ['pick a tool'] : ['pick a tool', 'keys: 1 · 2 · 3 · 4']},
+    {mode: 'head', target: q('.bar .grp'), lines: () => touch() ? ['pick a tool'] : ['pick a tool', 'keys: 1 · 2 · 3 · 4 · 5']},
     {mode: 'head', target: q('#snd', '#scan'), lines: () => touch() ? ['sound and play'] : ['sound and play', 'space plays and stops']},
     {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo'].concat(touch() ? ['shake to clear'] : [])},
     {mode: 'head', narrow: 1, target: q('#gridbtn'), lines: () => touch() ? ['grid'] : ['grid', 'key: g']},
