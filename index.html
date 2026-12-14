@@ -1808,7 +1808,7 @@ function showGrid(){
   bkRelease(); bkIdx = -1; $('bkback').hidden = true; bkCount(); bkBody.textContent = ''; bkBody.scrollTop = 0;
   if (!bkItems.length){
     const p = document.createElement('p'); p.className = 'bkempty';
-    p.innerHTML = 'nothing kept yet.<br>choose “keep in sketchbook” when you export.'; bkBody.appendChild(p); return;
+    p.textContent = 'this is your sketchbook, save your sketches here'; bkBody.appendChild(p); $('bkback').hidden = false; return;
   }
   const g = document.createElement('div'); g.className = 'bkgrid';
   bkItems.forEach((it, i) => {
@@ -1842,7 +1842,7 @@ async function showCurrent(){                          // the first page of the 
   };
   const nav = (label, svg, off, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bknav'; b.setAttribute('aria-label', label); b.innerHTML = svg; b.disabled = off; b.onclick = fn; return b; };
   const row = document.createElement('div'); row.className = 'bkrow';
-  row.append(nav('Previous', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M16 5 L8 13.2 L16.3 21"/></g><g class="f2"><path d="M15.6 5.3 L8.3 12.8 L15.8 21.3"/></g></svg>', true), media, nav('Next', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M10 5 L18 13.2 L9.7 21"/></g><g class="f2"><path d="M10.4 5.3 L17.7 12.8 L10.2 21.3"/></g></svg>', !bkItems.length, () => showItem(0)));
+  row.append(nav('Previous', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M16 5 L8 13.2 L16.3 21"/></g><g class="f2"><path d="M15.6 5.3 L8.3 12.8 L15.8 21.3"/></g></svg>', true), media, nav('Next', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M10 5 L18 13.2 L9.7 21"/></g><g class="f2"><path d="M10.4 5.3 L17.7 12.8 L10.2 21.3"/></g></svg>', false, () => showItem(0)));
   const bar = document.createElement('div'), go = document.createElement('button'), top = document.createElement('div'), fm = document.createElement('div');
   bar.className = 'bkbar cur'; top.className = 'bkbtns'; fm.className = 'bkbtns bkfmts';
   go.type = 'button'; go.textContent = 'save to sketchbook'; top.append(go);
@@ -1954,7 +1954,7 @@ async function openBook(){
 function closeBook(){ bkRelease(); bk.hidden = true; bkBody.textContent = ''; bkItems.forEach(it => { delete it._blob; }); }
 $('bkbtn').addEventListener('click', openBook);
 $('bkclose').addEventListener('click', closeBook);
-$('bkback').addEventListener('click', showGrid);
+$('bkback').addEventListener('click', () => { if (bkItems.length) showGrid(); else showCurrent(); });
 bk.addEventListener('pointerdown', e => { if (e.target === bk) closeBook(); });
 bk.addEventListener('keydown', e => {
   if (e.key === 'Escape'){ e.preventDefault(); if (bkIdx >= 0) showGrid(); else closeBook(); }
