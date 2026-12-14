@@ -161,6 +161,9 @@ body{font-family:var(--font-ui)}
 .bkedit{font:inherit;letter-spacing:inherit;color:var(--char);background:none;border:0;border-bottom:1px solid var(--char-soft);outline:none;padding:0;margin:0;text-align:center;width:min(240px,60vw)}
 .bkinfo{margin:auto 0;text-align:center;font-size:12px;font-weight:300;color:var(--char-soft)}
 .bkbtns{display:flex;gap:22px;align-items:center}
+.bkbar.cur{justify-content:center}
+#bk .bkbtns button[aria-pressed="true"]{color:var(--char);text-decoration:underline}
+#bk .bkbtns button:disabled{cursor:default}
 .bkbtns button svg{display:block}
 #bkbtn[hidden]{display:none}
 #bkbtn svg{display:block}
@@ -1127,7 +1130,7 @@ const hintFor = () => hints[tool];
   const gone = () => { clearTimeout(tm); removeEventListener('pointerdown', gone, true); t.remove(); };     // 3 seconds, or the first tap
   const tm = setTimeout(gone, 3000); addEventListener('pointerdown', gone, true);
 })();
-let hintGone = false;
+let hintGone = true;
 function applyScale(def){
   scaleDef = def; SCALE = def.notes; NL = SCALE.length; NOTES = NL * (def.oct || 3) + 1; SM = Math.max(1, Math.round(NL / 6));
   $('scalebtn').textContent = def.name;
@@ -1157,7 +1160,7 @@ function applyScale(def){
   menu.addEventListener('pointerdown', e => e.stopPropagation());
   document.addEventListener('pointerdown', () => { if (!list.hidden) close(); });
   menu.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden){ e.preventDefault(); e.stopPropagation(); close(); cur.focus(); } });
-  setTimeout(() => { hintGone = true; $('hint').hidden = true; menu.hidden = false; }, 5000);   // the how-to gives way to the scale menu
+  $('hint').hidden = true; menu.hidden = false;                                            // no how-to line; the scale menu shows from the start
 })();
 
 function startHold(){
@@ -1351,7 +1354,7 @@ const Tour = (() => {
     {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo.'].concat(touch() ? ['shake to clear.'] : [])},
     {mode: 'head', target: q('#gridbtn'), lines: () => touch() ? ['grid.'] : ['grid.', 'key: g']},
     {mode: 'head', target: q('#bkbtn'), lines: () => ['sketchbook.']},
-    {mode: 'head', target: q('#rec'), lines: () => ['record.']},
+    {mode: 'head', target: q('#rec'), lines: () => ['screen record.']},
     {mode: 'head', target: q('#save'), lines: () => ['save.']},
     {mode: 'head', target: q('#helpbtn'), lines: () => ['this tour.']},
     {mode: 'head', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['change the scale.']}
@@ -1403,7 +1406,7 @@ const Tour = (() => {
       sp.className = s.mode === 'big' ? 'big' : s.mode === 'head' ? (i ? 'sub' : 'main') : 'it';
       sp.style.animationDelay = (i * 0.45) + 's'; tl.appendChild(sp);                      // lines arrive one at a time
     });
-    tn.textContent = (idx + 1) + ' / ' + steps.length;
+    tn.textContent = '';
     const last = idx === steps.length - 1;
     next.textContent = last ? 'done' : 'next'; skip.style.visibility = last ? 'hidden' : '';
     card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
@@ -1789,10 +1792,10 @@ async function keepInBook(blob, kind, fileName){
     const m = /\.([a-z0-9]+)$/i.exec(fileName), ext = m ? m[1].toLowerCase() : kind, name = fileName.replace(/\.[a-z0-9]+$/i, '');
     const thumb = await shrink(kind === 'png' ? blob : await exportPNG());
     await Book.add({kind, name, ext, created: Date.now(), size: blob.size, thumb}, blob);
-    setNote('kept in your sketchbook');
+    setNote('kept in your sketchbook'); return true;
   } catch (e){
     console.error(e);
-    setNote(e && e.name === 'QuotaExceededError' ? 'sketchbook storage is full. delete something or export instead.' : 'could not keep that here. try export instead.');
+    setNote(e && e.name === 'QuotaExceededError' ? 'sketchbook storage is full. delete something or export instead.' : 'could not keep that here. try export instead.'); return false;
   }
 }
 const bk = $('bk'), bkBody = $('bkbody');
@@ -1816,7 +1819,48 @@ function showGrid(){
   });
   bkBody.appendChild(g);
 }
+async function showCurrent(){                          // the first page of the sketchbook: the sketch on the page now, ready to keep as a sketch, gif or video
+  bkRelease(); bkIdx = -2; $('bkback').hidden = true; bkCount(); bkBody.textContent = '';
+  const wrap = document.createElement('div'); wrap.className = 'bkview';
+  const media = document.createElement('div'); media.className = 'bkmedia pvmedia';
+  const info = document.createElement('p'); info.className = 'bkinfo'; info.textContent = 'this sketch';
+  const nav = (label, svg, off, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bknav'; b.setAttribute('aria-label', label); b.innerHTML = svg; b.disabled = off; b.onclick = fn; return b; };
+  const row = document.createElement('div'); row.className = 'bkrow';
+  row.append(nav('Previous', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M16 5 L8 13.2 L16.3 21"/></g><g class="f2"><path d="M15.6 5.3 L8.3 12.8 L15.8 21.3"/></g></svg>', true), media, nav('Next', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M10 5 L18 13.2 L9.7 21"/></g><g class="f2"><path d="M10.4 5.3 L17.7 12.8 L10.2 21.3"/></g></svg>', !bkItems.length, () => showItem(0)));
+  const bar = document.createElement('div'); bar.className = 'bkbar cur', btns = document.createElement('div');
+  btns.className = 'bkbtns'; let kind = 'png', working = false;
+  const chips = [['png', 'sketch'], ['gif', 'gif'], ['mp4', 'video']].map(([k, l]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.setAttribute('aria-pressed', String(k === 'png'));
+    b.onclick = () => { if (working) return; kind = k; chips.forEach(c => c.setAttribute('aria-pressed', String(c === b))); go.textContent = 'save to sketchbook'; };
+    return b;
+  });
+  const go = document.createElement('button'); go.type = 'button'; go.textContent = 'save to sketchbook';
+  go.onclick = async () => {
+    if (working || busy || recording) return;
+    working = true; busy = true; go.disabled = true; chips.forEach(c => { c.disabled = true; });
+    const done = t => { go.textContent = t; };
+    try {
+      let blob;
+      if (kind === 'png') blob = await exportPNG();
+      else if (kind === 'gif'){ done('making gif…'); blob = await exportGIF(p => done('making gif… ' + Math.round(clamp(p, 0, 1) * 100) + '%')); }
+      else { done('making video…'); blob = await exportMP4(m => { const q = /(\d+)%/.exec(m); done('making video…' + (q ? ' ' + q[1] + '%' : '')); }); }
+      const ext = kind === 'mp4' ? 'mp4' : kind;
+      const ok = await keepInBook(blob, kind, BASE + '.' + ext);
+      if (ok){ try { bkItems = await Book.list(); } catch (_) {} bkCount(); }
+      done(ok ? 'saved' : 'could not save');
+    } catch (e){
+      console.error(e); done(e && e.code === 'nosupport' ? 'video is not supported here' : 'did not work. try again');
+    } finally {
+      busy = false; working = false; go.disabled = false; chips.forEach(c => { c.disabled = false; });
+      setTimeout(() => { if (!working && bkIdx === -2) go.textContent = 'save to sketchbook'; }, 2500);
+    }
+  };
+  btns.append(...chips, go); bar.append(btns); wrap.append(row, info, bar); bkBody.appendChild(wrap);
+  try { const png = await exportPNG(); if (bkIdx !== -2) return; bkMedia = showMedia(media, png, 'png', null, 'could not show this sketch.'); }
+  catch (_) { if (bkIdx === -2) media.textContent = 'could not show this sketch.'; }
+}
 async function showItem(i){
+  if (i < 0) return showCurrent();
   const it = bkItems[i]; if (!it) return showGrid();
   bkRelease(); bkIdx = i; $('bkback').hidden = false; bkBody.textContent = '';
   const wrap = document.createElement('div'); wrap.className = 'bkview';
@@ -1858,7 +1902,7 @@ async function showItem(i){
   }, false, TRASH);
   const nav = (cls, label, svg, to, off) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bknav'; b.setAttribute('aria-label', label); b.innerHTML = svg; b.disabled = off; b.onclick = () => showItem(to); return b; };
   const row = document.createElement('div'); row.className = 'bkrow';
-  row.append(nav('p', 'Previous', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M16 5 L8 13.2 L16.3 21"/></g><g class="f2"><path d="M15.6 5.3 L8.3 12.8 L15.8 21.3"/></g></svg>', i - 1, i === 0), media, nav('n', 'Next', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M10 5 L18 13.2 L9.7 21"/></g><g class="f2"><path d="M10.4 5.3 L17.7 12.8 L10.2 21.3"/></g></svg>', i + 1, i === bkItems.length - 1));
+  row.append(nav('p', 'Previous', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M16 5 L8 13.2 L16.3 21"/></g><g class="f2"><path d="M15.6 5.3 L8.3 12.8 L15.8 21.3"/></g></svg>', i - 1, false), media, nav('n', 'Next', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M10 5 L18 13.2 L9.7 21"/></g><g class="f2"><path d="M10.4 5.3 L17.7 12.8 L10.2 21.3"/></g></svg>', i + 1, i === bkItems.length - 1));
   bar.append(btns); wrap.append(row, info, bar); bkBody.appendChild(wrap);
   try {
     const blob = await Book.file(it.id); if (bkIdx !== i) return;
@@ -1870,7 +1914,7 @@ async function openBook(){
   if (!bk.hidden) return;
   bk.hidden = false; buildSpine($('bkspine'));
   try { bkItems = await Book.list(); } catch (e){ console.error(e); bkItems = []; }
-  if (bkItems.length) showItem(0); else showGrid();
+  showCurrent();
   $('bkclose').focus();
 }
 function closeBook(){ bkRelease(); bk.hidden = true; bkBody.textContent = ''; bkItems.forEach(it => { delete it._blob; }); }
