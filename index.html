@@ -458,7 +458,7 @@ function insideFn(o){
 }
 function neighbours(s){
   const A = s.pts[0], out = [];
-  const t = o => { if (o !== s && CLOSED[o.type] && o.pts.length && Math.hypot(o.pts[0].x - A.x, o.pts[0].y - A.y) < reach(s) + reach(o)) out.push(o); };
+  const t = o => { if (o !== s && CLOSED[o.type] && (s.type === 'circle' || o.type === s.type) && o.pts.length && Math.hypot(o.pts[0].x - A.x, o.pts[0].y - A.y) < reach(s) + reach(o)) out.push(o); };
   strokes.forEach(t); if (live) t(live);
   return out;
 }
