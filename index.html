@@ -1217,7 +1217,7 @@ function onDown(e){
   if (tool === 'circle' || (tool === 'draw' && e.shiftKey)){
     startHold();                                 // the circle tool, or shift in draw mode: a circle right away, growing while held
   } else if (tool === 'draw'){
-    ptr.timer = setTimeout(startHold, HOLD_MS);
+    /* no hold-to-circle here: a tap is a dot, a drag is a line; shift (or the circle tool) makes circles */
   } else if (tool === 'rake'){
     ptr.mode = 'rake';
     const s = newStroke('rake'); s.pts = [{x, y}]; live = s; ptr.s = s;
@@ -1354,7 +1354,7 @@ const Tour = (() => {
   const touch = () => !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
   const q = (...sels) => () => sels.map(x => document.querySelector(x)).filter(Boolean);
   const STEPS = [
-    {mode: 'big', lines: () => [touch() ? 'tap for a dot' : 'click for a dot', 'hold for a circle', 'drag for a line']},
+    {mode: 'big', lines: () => touch() ? ['tap for a dot', 'drag for a line', 'circle tool for circles'] : ['click for a dot', 'drag for a line', 'shift for a circle']},
     {mode: 'head', target: q('.bar .grp'), lines: () => touch() ? ['pick a tool'] : ['pick a tool', 'keys: 1 · 2 · 3 · 4 · 5']},
     {mode: 'head', target: q('#snd', '#scan'), lines: () => touch() ? ['sound and play'] : ['sound and play', 'space plays and stops']},
     {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo'].concat(touch() ? ['shake to clear'] : [])},
