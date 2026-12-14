@@ -1358,8 +1358,8 @@ const Tour = (() => {
     {mode: 'head', narrow: 1, target: q('#bkbtn'), lines: () => ['your sketchbook']},
     {mode: 'head', narrow: 1, target: q('#rec'), lines: () => ['screen record']},
     {mode: 'head', narrow: 1, target: q('#save'), lines: () => ['save']},
-    {mode: 'head', narrow: 1, target: q('#helpbtn'), lines: () => ['repeat this tour']},
-    {mode: 'head', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['change the scale']}
+    {mode: 'head', narrow: 1, dir: 'right', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['change the scale']},
+    {mode: 'head', narrow: 1, target: q('#helpbtn'), lines: () => ['repeat this tour']}
   ];
   let card, arrow, tl, tn, next, skip, idx = 0, steps = [], open = false;
   const seen = () => { try { return !!localStorage.getItem(KEY); } catch (_) { return false; } };
@@ -1383,20 +1383,22 @@ const Tour = (() => {
     const s = steps[idx], vw = innerWidth, vh = innerHeight, cw = card.offsetWidth, ch = card.offsetHeight, T = s.target && rectOf(s.target());
     const put = (l, t) => { card.style.left = f1(l) + 'px'; card.style.top = f1(t) + 'px'; };
     if (!T){ arrow.style.display = 'none'; put((vw - cw) / 2, Math.max(12, (vh - ch) / 2 - 24)); return; }
-    const GAP = 56, tcx = (T.left + T.right) / 2, tcy = (T.top + T.bottom) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    const GAP = s.narrow ? 30 : 56, tcx = (T.left + T.right) / 2, tcy = (T.top + T.bottom) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
     let dir;
-    if (T.left > vw * 0.66 && T.left - GAP - cw >= 8) dir = 'left';
+    if (s.dir === 'right' && T.right + GAP + cw <= vw - 8) dir = 'right';          // beside the menu, so its dropdown stays clear
+    else if (T.left > vw * 0.66 && T.left - GAP - cw >= 8) dir = 'left';
     else if (tcy > vh * 0.5) dir = (T.top - GAP - ch >= 8) ? 'above' : 'below';
     else dir = (T.bottom + GAP + ch <= vh - 8) ? 'below' : 'above';
     let S, E, l, t;
-    if (dir === 'left'){ l = T.left - GAP - cw; t = cl(tcy - ch / 2, 12, vh - ch - 12); S = {x: l + cw + 3, y: cl(tcy, t + 16, t + ch - 16)}; E = {x: T.left - 7, y: tcy}; }
+    if (dir === 'right'){ l = T.right + GAP; t = cl(tcy - ch / 2, 12, vh - ch - 12); S = {x: l - 3, y: cl(tcy, t + 16, t + ch - 16)}; E = {x: T.right + 7, y: tcy}; }
+    else if (dir === 'left'){ l = T.left - GAP - cw; t = cl(tcy - ch / 2, 12, vh - ch - 12); S = {x: l + cw + 3, y: cl(tcy, t + 16, t + ch - 16)}; E = {x: T.left - 7, y: tcy}; }
     else {
       l = cl(tcx - cw / 2, 12, vw - cw - 12); const sx = cl(tcx, l + 22, l + cw - 22);
       if (dir === 'above'){ t = T.top - GAP - ch; S = {x: sx, y: t + ch + 3}; E = {x: tcx, y: T.top - 7}; }
       else { t = T.bottom + GAP; S = {x: sx, y: t - 3}; E = {x: tcx, y: T.bottom + 7}; }
     }
     put(l, t);
-    const bend = idx % 2 ? 1 : -1;
+    const bend = s.narrow ? 0 : idx % 2 ? 1 : -1;                                    // side-menu arrows are short and straight
     arrow.style.display = ''; arrow.setAttribute('width', vw); arrow.setAttribute('height', vh); arrow.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
     arrow.innerHTML = '<g class="f1"><path d="' + arrowPath(S, E, bend, 0) + '"/></g><g class="f2"><path d="' + arrowPath(S, E, bend, 1.6) + '"/></g>';
   }
