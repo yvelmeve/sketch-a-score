@@ -161,8 +161,10 @@ body{font-family:var(--font-ui)}
 .bkedit{font:inherit;letter-spacing:inherit;color:var(--char);background:none;border:0;border-bottom:1px solid var(--char-soft);outline:none;padding:0;margin:0;text-align:center;width:min(240px,60vw)}
 .bkinfo{margin:auto 0;text-align:center;font-size:12px;font-weight:300;color:var(--char-soft)}
 .bkbtns{display:flex;gap:22px;align-items:center}
-.bkbar.cur{justify-content:center}
+.bkbar.cur{flex-direction:column;align-items:center;gap:0}
 #bk .bkbtns button[aria-pressed="true"]{color:var(--char);text-decoration:underline}
+#bk .bkfmts{gap:18px}
+#bk .bkfmts button{font-size:10.5px;padding:2px 0}
 #bk .bkbtns button:disabled{cursor:default}
 .bkbtns button svg{display:block}
 #bkbtn[hidden]{display:none}
@@ -1819,45 +1821,77 @@ function showGrid(){
   });
   bkBody.appendChild(g);
 }
-async function showCurrent(){                          // the first page of the sketchbook: the sketch on the page now, ready to keep as a sketch, gif or video
+async function showCurrent(){                          // the first page of the sketchbook: the sketch on the page now, previewed in the chosen format and ready to keep
   bkRelease(); bkIdx = -2; $('bkback').hidden = true; bkCount(); bkBody.textContent = '';
   const wrap = document.createElement('div'); wrap.className = 'bkview';
   const media = document.createElement('div'); media.className = 'bkmedia pvmedia';
-  const info = document.createElement('p'); info.className = 'bkinfo'; info.textContent = 'this sketch';
+  const DEF = 'this sketch'; let name = DEF;
+  const info = document.createElement('p'); info.className = 'bkinfo';
+  const nameBtn = document.createElement('button'); nameBtn.type = 'button'; nameBtn.className = 'bkname'; nameBtn.title = 'rename'; nameBtn.textContent = name; info.append(nameBtn);
+  nameBtn.onclick = () => {
+    const inp = document.createElement('input'); inp.className = 'bkedit'; inp.type = 'text'; inp.value = name === DEF ? '' : name; inp.placeholder = DEF; inp.maxLength = 80; inp.setAttribute('aria-label', 'Sketch name');
+    info.replaceChild(inp, nameBtn); inp.focus(); inp.select();
+    let fin = false;
+    const end = save => {
+      if (fin) return; fin = true;
+      if (save){ const v = inp.value.replace(/[\\/:*?"<>|]+/g, '-').trim(); name = v || DEF; nameBtn.textContent = name; }
+      if (inp.parentNode) info.replaceChild(nameBtn, inp);
+    };
+    inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter'){ e.preventDefault(); end(true); } else if (e.key === 'Escape'){ e.preventDefault(); end(false); } });
+    inp.addEventListener('blur', () => end(true));
+  };
   const nav = (label, svg, off, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bknav'; b.setAttribute('aria-label', label); b.innerHTML = svg; b.disabled = off; b.onclick = fn; return b; };
   const row = document.createElement('div'); row.className = 'bkrow';
   row.append(nav('Previous', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M16 5 L8 13.2 L16.3 21"/></g><g class="f2"><path d="M15.6 5.3 L8.3 12.8 L15.8 21.3"/></g></svg>', true), media, nav('Next', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M10 5 L18 13.2 L9.7 21"/></g><g class="f2"><path d="M10.4 5.3 L17.7 12.8 L10.2 21.3"/></g></svg>', !bkItems.length, () => showItem(0)));
-  const bar = document.createElement('div'), btns = document.createElement('div');
-  bar.className = 'bkbar cur'; btns.className = 'bkbtns'; let kind = 'png', working = false;
-  const chips = [['png', 'sketch'], ['gif', 'gif'], ['mp4', 'video']].map(([k, l]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.setAttribute('aria-pressed', String(k === 'png'));
-    b.onclick = () => { if (working) return; kind = k; chips.forEach(c => c.setAttribute('aria-pressed', String(c === b))); go.textContent = 'save to sketchbook'; };
+  const bar = document.createElement('div'), go = document.createElement('button'), top = document.createElement('div'), fm = document.createElement('div');
+  bar.className = 'bkbar cur'; top.className = 'bkbtns'; fm.className = 'bkbtns bkfmts';
+  go.type = 'button'; go.textContent = 'save to sketchbook'; top.append(go);
+  let kind = 'png', working = false; const cache = {}, LABEL = {png: 'sketch', gif: 'gif', mp4: 'video'};
+  const lock = on => { working = on; busy = on; go.disabled = on; chips.forEach(c => { c.disabled = on; }); };
+  async function blobFor(k, prog){
+    if (cache[k]) return cache[k];
+    let b;
+    if (k === 'png') b = await exportPNG();
+    else if (k === 'gif') b = await exportGIF(p => prog('making gif… ' + Math.round(clamp(p, 0, 1) * 100) + '%'));
+    else b = await exportMP4(m => { const q = /(\d+)%/.exec(m); prog('making video…' + (q ? ' ' + q[1] + '%' : '')); });
+    return cache[k] = b;
+  }
+  async function preview(){
+    if (busy || recording) return;
+    const k = kind; bkRelease(); media.textContent = ''; media.style.padding = '';
+    if (!cache[k]){ media.textContent = 'making ' + LABEL[k] + '…'; media.style.padding = '36px 12px'; }
+    lock(true);
+    try {
+      const b = await blobFor(k, t => { if (bkIdx === -2 && kind === k) media.textContent = t; });
+      if (bkIdx === -2 && kind === k) bkMedia = showMedia(media, b, k, null, 'preview unavailable here.');
+    } catch (e){
+      console.error(e); if (bkIdx === -2) media.textContent = e && e.code === 'nosupport' ? 'video is not supported in this browser.' : 'could not make this preview.';
+    } finally { lock(false); }
+  }
+  const chips = ['png', 'gif', 'mp4'].map(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = LABEL[k]; b.setAttribute('aria-pressed', String(k === 'png'));
+    b.onclick = () => { if (working || k === kind) return; kind = k; chips.forEach(c => c.setAttribute('aria-pressed', String(c === b))); go.textContent = 'save to sketchbook'; preview(); };
     return b;
   });
-  const go = document.createElement('button'); go.type = 'button'; go.textContent = 'save to sketchbook';
+  fm.append(...chips);
   go.onclick = async () => {
     if (working || busy || recording) return;
-    working = true; busy = true; go.disabled = true; chips.forEach(c => { c.disabled = true; });
+    lock(true);
     const done = t => { go.textContent = t; };
     try {
-      let blob;
-      if (kind === 'png') blob = await exportPNG();
-      else if (kind === 'gif'){ done('making gif…'); blob = await exportGIF(p => done('making gif… ' + Math.round(clamp(p, 0, 1) * 100) + '%')); }
-      else { done('making video…'); blob = await exportMP4(m => { const q = /(\d+)%/.exec(m); done('making video…' + (q ? ' ' + q[1] + '%' : '')); }); }
-      const ext = kind === 'mp4' ? 'mp4' : kind;
-      const ok = await keepInBook(blob, kind, BASE + '.' + ext);
+      const blob = await blobFor(kind, done);
+      const ok = await keepInBook(blob, kind, (name === DEF ? BASE : name) + '.' + kind);
       if (ok){ try { bkItems = await Book.list(); } catch (_) {} bkCount(); }
       done(ok ? 'saved' : 'could not save');
     } catch (e){
-      console.error(e); done(e && e.code === 'nosupport' ? 'video is not supported here' : 'did not work. try again');
+      console.error(e); done('did not work. try again');
     } finally {
-      busy = false; working = false; go.disabled = false; chips.forEach(c => { c.disabled = false; });
+      lock(false);
       setTimeout(() => { if (!working && bkIdx === -2) go.textContent = 'save to sketchbook'; }, 2500);
     }
   };
-  btns.append(...chips, go); bar.append(btns); wrap.append(row, info, bar); bkBody.appendChild(wrap);
-  try { const png = await exportPNG(); if (bkIdx !== -2) return; bkMedia = showMedia(media, png, 'png', null, 'could not show this sketch.'); }
-  catch (_) { if (bkIdx === -2) media.textContent = 'could not show this sketch.'; }
+  bar.append(top, fm); wrap.append(row, info, bar); bkBody.appendChild(wrap);
+  preview();
 }
 async function showItem(i){
   if (i < 0) return showCurrent();
