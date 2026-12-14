@@ -1354,11 +1354,11 @@ const Tour = (() => {
     {mode: 'head', target: q('.bar .grp'), lines: () => touch() ? ['pick a tool'] : ['pick a tool', 'keys: 1 · 2 · 3 · 4']},
     {mode: 'head', target: q('#snd', '#scan'), lines: () => touch() ? ['sound and play'] : ['sound and play', 'space plays and stops']},
     {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo'].concat(touch() ? ['shake to clear'] : [])},
-    {mode: 'head', target: q('#gridbtn'), lines: () => touch() ? ['grid'] : ['grid', 'key: g']},
-    {mode: 'head', target: q('#bkbtn'), lines: () => ['your sketchbook']},
-    {mode: 'head', target: q('#rec'), lines: () => ['screen record']},
-    {mode: 'head', target: q('#save'), lines: () => ['save']},
-    {mode: 'head', target: q('#helpbtn'), lines: () => ['this tour']},
+    {mode: 'head', narrow: 1, target: q('#gridbtn'), lines: () => touch() ? ['grid'] : ['grid', 'key: g']},
+    {mode: 'head', narrow: 1, target: q('#bkbtn'), lines: () => ['your sketchbook']},
+    {mode: 'head', narrow: 1, target: q('#rec'), lines: () => ['screen record']},
+    {mode: 'head', narrow: 1, target: q('#save'), lines: () => ['save']},
+    {mode: 'head', narrow: 1, target: q('#helpbtn'), lines: () => ['repeat this tour']},
     {mode: 'head', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['change the scale']}
   ];
   let card, arrow, tl, tn, next, skip, idx = 0, steps = [], open = false;
@@ -1412,6 +1412,7 @@ const Tour = (() => {
     const last = idx === steps.length - 1;
     next.textContent = last ? 'done' : 'next'; skip.style.visibility = last ? 'hidden' : '';
     card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+    card.style.width = s.narrow ? '148px' : '';                                            // side-menu steps get a slim card
     card.hidden = false; place();
   }
   function end(){
