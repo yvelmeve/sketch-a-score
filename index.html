@@ -1439,7 +1439,7 @@ const Tour = (() => {
   function start(focus){
     build(); if (open) return;
     hintGone = true; $('hint').hidden = true; $('scalemenu').hidden = false;              // the how-to line becomes the scale menu, which the last step points at
-    steps = STEPS.filter(s => !s.target || rectOf(s.target())); if (!steps.length) return;
+    steps = STEPS.filter(s => (!s.target || rectOf(s.target())) && !(s.mode === 'big' && touch()));   // no gesture step on phones if (!steps.length) return;
     idx = 0; open = true;
     const t = $('tapstart'); if (t) t.remove();                                           // the tour replaces the quick 'tap to start' prompt
     render(); if (focus) next.focus();
