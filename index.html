@@ -174,6 +174,24 @@ body{font-family:var(--font-ui)}
 #rec svg{display:block;width:22px;height:22px}
 #snd svg,#gridbtn svg,#save svg{display:block}
 .corner .row{display:flex;flex-direction:column;align-items:flex-end;gap:0}
+#helpbtn svg{display:block}
+#tour{position:fixed;z-index:60;box-sizing:border-box;width:min(268px,calc(100vw - 24px));padding:14px 16px 8px;background:var(--paper);box-shadow:0 2px 12px rgba(47,47,52,.16);border-radius:3px;color:var(--char);font-size:12.5px;letter-spacing:.03em;line-height:1.6}
+#tour[hidden]{display:none}
+#tour.in{animation:menuIn .35s ease both}
+#tour .tl span{display:block;opacity:0;animation:tourIn .5s ease forwards}
+#tour .tl .big{font-size:17px;line-height:1.7}
+#tour .tl .main{font-size:14px;margin-bottom:2px}
+#tour .tl .sub{font-weight:300;color:var(--char-soft)}
+@keyframes tourIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+#tour .tb{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+#tour .tn{font-size:11px;font-weight:300;color:var(--char-faint)}
+#tour .tb button{background:none;border:0;margin:0;padding:6px 0;font:inherit;letter-spacing:inherit;color:var(--char);cursor:pointer}
+#tour .tb .tskip{color:var(--char-soft);font-weight:300}
+#tour .tb button:hover{text-decoration:underline}
+#tour .tb button:focus-visible{outline:1px dashed var(--char);outline-offset:3px}
+#tourarrow{position:fixed;left:0;top:0;pointer-events:none;z-index:59;color:var(--char-soft)}
+#tourarrow .f1,#tourarrow .f2{transform:none}
+@media (prefers-reduced-motion:reduce){#tour .tl span{animation:none;opacity:1}#tour.in{animation:none}}
 .hd .dot{display:none}
 #gridbtn[aria-pressed="true"] .dot{display:inline}
 #dl{display:flex;flex-direction:column;align-items:flex-end}
@@ -235,6 +253,7 @@ drag for a line.</p>
   <div class="row">
     <button class="tog" id="gridbtn" aria-pressed="false" aria-label="Grid" title="Grid (G)"><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M7.3 3.5 L7.5 18.5"/><path d="M14.8 3.4 L14.6 18.6"/><path d="M3.4 7.4 L18.6 7.2"/><path d="M3.5 14.8 L18.5 15"/><path class="dot" fill="currentColor" stroke-width="0.8" d="M10.2 10.9 Q10.8 9.8 11.9 10.5 Q12.3 11.6 11.2 12.1 Q10.1 12 10.2 10.9Z"/></g><g class="f2"><path d="M7.1 3.3 L7.3 18.4"/><path d="M14.6 3.6 L14.9 18.5"/><path d="M3.6 7.2 L18.4 7.5"/><path d="M3.3 14.9 L18.6 14.7"/><path class="dot" fill="currentColor" stroke-width="0.8" d="M10.3 10.7 Q11 9.9 12 10.7 Q12.1 11.8 11 12.2 Q10 11.8 10.3 10.7Z"/></g></svg></button>
   </div>
+  <button id="helpbtn" type="button" aria-label="How to use" title="How to use"><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M7.4 8.3 C7.5 5.7 9.3 4.4 11.1 4.5 C13.1 4.6 14.6 6 14.4 7.9 C14.2 9.7 11.3 10.3 11.1 12.7"/><path d="M11 16.3 L11.1 16.6"/></g><g class="f2"><path d="M7.6 8.1 C7.4 5.8 9.5 4.6 11.3 4.4 C13.3 4.5 14.5 6.2 14.2 8 C14 9.5 11.1 10.4 11.2 12.5"/><path d="M11.2 16.2 L11.1 16.5"/></g></svg></button>
   <div id="dl" hidden>
     <button id="bkbtn" type="button" aria-label="Sketchbook" title="Sketchbook" hidden><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M6.6 3.5 L18 3.1 L18.3 18.6 L6.4 18.9 L6.5 3.7"/><path d="M3.1 6.6 L7.9 6.4"/><path d="M3 11 L7.9 10.9"/><path d="M3.2 15.4 L7.8 15.5"/></g><g class="f2"><path d="M6.4 3.3 L17.8 3.5 L18.1 18.4 L6.6 18.8 L6.3 3.5"/><path d="M3.3 6.4 L7.7 6.7"/><path d="M3.1 11.2 L7.8 10.8"/><path d="M3 15.6 L7.9 15.3"/></g></svg></button>
     <button id="rec" type="button" aria-pressed="false" aria-label="Record the page" title="Record the page as you sketch"><span id="rtime"></span><svg class="hd" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M11.2 1.9 C16.4 1.6 20.5 5.6 20.2 11 C19.9 16.3 15.7 20.3 10.6 20 C5.5 19.7 1.9 15.6 2.1 10.8 C2.3 5.9 6.1 2.2 11.4 2.1 L12.6 2.3"/><path class="inner" d="M11 6.5 C13.7 6.3 15.8 8.4 15.6 11 C15.4 13.6 13.3 15.6 10.9 15.4 C8.3 15.2 6.5 13.2 6.6 10.9 C6.7 8.5 8.6 6.6 11.1 6.6"/></g><g class="f2"><path d="M10.8 2.2 C15.9 1.7 20.2 5.9 20 11.3 C19.8 16.6 15.4 20.5 10.3 19.8 C5.3 19.5 2.2 15.2 2.4 10.4 C2.7 5.6 6.4 2.4 11.1 1.8 L12.2 1.9"/><path class="inner" d="M11.3 6.6 C13.9 6.7 15.6 8.6 15.4 11.2 C15.2 13.7 13 15.4 10.6 15.2 C8.2 15 6.7 13 6.8 10.7 C6.9 8.4 8.8 6.4 11.2 6.4"/></g></svg></button>
@@ -1319,6 +1338,106 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'd' || k === '1') setTool('draw'); else if (k === 'r' || k === '2') setTool('rake'); else if (k === 'f' || k === '3') setTool('flower'); else if (k === 's' || k === '4') setTool('star'); else if (k === 'g') setGrid($('grid').hidden);
 });
+
+/* ---------- first-visit tour: a few short steps, each pointing at what it explains ---------- */
+const Tour = (() => {
+  const KEY = 'sketch-a-score:tour';
+  const touch = () => !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
+  const q = (...sels) => () => sels.map(x => document.querySelector(x)).filter(Boolean);
+  const STEPS = [
+    {mode: 'big', lines: () => [touch() ? 'tap for a dot.' : 'click for a dot.', 'hold for a circle.', 'drag for a line.']},
+    {mode: 'head', target: q('.bar .grp'), lines: () => ['pick a tool.', 'rake strums.', 'flowers and stars grow while you hold.'].concat(touch() ? [] : ['keys: d · r · f · s'])},
+    {mode: 'head', target: q('#snd', '#scan'), lines: () => ['sound and play.', 'play sweeps across your drawing.'].concat(touch() ? [] : ['space starts and stops it.'])},
+    {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo.', touch() ? 'shake your phone to clear.' : 'ctrl or cmd + z undoes.']},
+    {mode: 'list', target: q('#corner'), lines: () => {
+      const L = ['grid shows notes and beats' + (touch() ? '.' : ' (g).')];
+      if (!$('bkbtn').hidden) L.push('sketchbook holds what you keep.');
+      if (!$('dl').hidden){ L.push('record films as you draw.'); L.push('save: sketch, gif or video.'); }
+      L.push('? shows this again.'); return L; }},
+    {mode: 'head', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['choose a scale.', 'the notes on the left change to match.']}
+  ];
+  let card, arrow, tl, tn, next, skip, idx = 0, steps = [], open = false;
+  const seen = () => { try { return !!localStorage.getItem(KEY); } catch (_) { return false; } };
+  const rectOf = els => {
+    let r = null;
+    els.forEach(e => { const b = e.getBoundingClientRect(); if (!b.width && !b.height) return;
+      r = r ? {left: Math.min(r.left, b.left), top: Math.min(r.top, b.top), right: Math.max(r.right, b.right), bottom: Math.max(r.bottom, b.bottom)} : {left: b.left, top: b.top, right: b.right, bottom: b.bottom}; });
+    return r;
+  };
+  const f1 = n => Math.round(n * 10) / 10;
+  function arrowPath(S, E, bend, j){                 // a loose hand-drawn curve with a two-stroke head; j roughens the second boil frame
+    const r = () => (Math.random() - 0.5) * 2 * j, dx = E.x - S.x, dy = E.y - S.y, len = Math.hypot(dx, dy) || 1, k = Math.min(22, len * 0.35) * bend;
+    const C = {x: (S.x + E.x) / 2 - dy / len * k + r(), y: (S.y + E.y) / 2 + dx / len * k + r()}, s0 = {x: S.x + r(), y: S.y + r()}, e0 = {x: E.x + r(), y: E.y + r()};
+    const tx = e0.x - C.x, ty = e0.y - C.y, tlen = Math.hypot(tx, ty) || 1, ux = tx / tlen, uy = ty / tlen;
+    const wing = a => { const c = Math.cos(a), s = Math.sin(a); return {x: e0.x - (ux * c - uy * s) * 10, y: e0.y - (ux * s + uy * c) * 10}; };
+    const a = wing(0.5), b = wing(-0.5);
+    return 'M' + f1(s0.x) + ' ' + f1(s0.y) + ' Q' + f1(C.x) + ' ' + f1(C.y) + ' ' + f1(e0.x) + ' ' + f1(e0.y) + ' M' + f1(a.x) + ' ' + f1(a.y) + ' L' + f1(e0.x) + ' ' + f1(e0.y) + ' L' + f1(b.x) + ' ' + f1(b.y);
+  }
+  function place(){
+    if (!open) return;
+    const s = steps[idx], vw = innerWidth, vh = innerHeight, cw = card.offsetWidth, ch = card.offsetHeight, T = s.target && rectOf(s.target());
+    const put = (l, t) => { card.style.left = f1(l) + 'px'; card.style.top = f1(t) + 'px'; };
+    if (!T){ arrow.style.display = 'none'; put((vw - cw) / 2, Math.max(12, (vh - ch) / 2 - 24)); return; }
+    const GAP = 56, tcx = (T.left + T.right) / 2, tcy = (T.top + T.bottom) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    let dir;
+    if (T.left > vw * 0.66 && T.left - GAP - cw >= 8) dir = 'left';
+    else if (tcy > vh * 0.5) dir = (T.top - GAP - ch >= 8) ? 'above' : 'below';
+    else dir = (T.bottom + GAP + ch <= vh - 8) ? 'below' : 'above';
+    let S, E, l, t;
+    if (dir === 'left'){ l = T.left - GAP - cw; t = cl(tcy - ch / 2, 12, vh - ch - 12); S = {x: l + cw + 3, y: cl(tcy, t + 16, t + ch - 16)}; E = {x: T.left - 7, y: tcy}; }
+    else {
+      l = cl(tcx - cw / 2, 12, vw - cw - 12); const sx = cl(tcx, l + 22, l + cw - 22);
+      if (dir === 'above'){ t = T.top - GAP - ch; S = {x: sx, y: t + ch + 3}; E = {x: tcx, y: T.top - 7}; }
+      else { t = T.bottom + GAP; S = {x: sx, y: t - 3}; E = {x: tcx, y: T.bottom + 7}; }
+    }
+    put(l, t);
+    const bend = idx % 2 ? 1 : -1;
+    arrow.style.display = ''; arrow.setAttribute('width', vw); arrow.setAttribute('height', vh); arrow.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+    arrow.innerHTML = '<g class="f1"><path d="' + arrowPath(S, E, bend, 0) + '"/></g><g class="f2"><path d="' + arrowPath(S, E, bend, 1.6) + '"/></g>';
+  }
+  function render(){
+    const s = steps[idx], L = s.lines();
+    tl.textContent = '';
+    L.forEach((txt, i) => {
+      const sp = document.createElement('span'); sp.textContent = txt;
+      sp.className = s.mode === 'big' ? 'big' : s.mode === 'head' ? (i ? 'sub' : 'main') : 'it';
+      sp.style.animationDelay = (i * 0.45) + 's'; tl.appendChild(sp);                      // lines arrive one at a time
+    });
+    tn.textContent = (idx + 1) + ' / ' + steps.length;
+    const last = idx === steps.length - 1;
+    next.textContent = last ? 'done' : 'next'; skip.style.visibility = last ? 'hidden' : '';
+    card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+    card.hidden = false; place();
+  }
+  function end(){
+    if (!open) return; open = false; card.hidden = true; arrow.style.display = 'none';
+    try { localStorage.setItem(KEY, '1'); } catch (_) {}
+  }
+  function build(){
+    if (card) return;
+    card = document.createElement('div'); card.id = 'tour'; card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'How to use sketch-a-score');
+    card.innerHTML = '<div class="tl" aria-live="polite"></div><div class="tb"><button type="button" class="tskip">skip</button><span class="tn"></span><button type="button" class="tnext">next</button></div>';
+    tl = card.querySelector('.tl'); tn = card.querySelector('.tn'); next = card.querySelector('.tnext'); skip = card.querySelector('.tskip');
+    arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); arrow.id = 'tourarrow'; arrow.setAttribute('class', 'hd'); arrow.setAttribute('aria-hidden', 'true');
+    arrow.setAttribute('fill', 'none'); arrow.setAttribute('stroke', 'currentColor'); arrow.setAttribute('stroke-width', '1.6'); arrow.setAttribute('stroke-linecap', 'round'); arrow.setAttribute('stroke-linejoin', 'round');
+    document.body.append(arrow, card);
+    next.addEventListener('click', () => { if (idx < steps.length - 1){ idx++; render(); } else end(); });
+    skip.addEventListener('click', end);
+  }
+  function start(focus){
+    build(); if (open) return;
+    steps = STEPS.filter(s => !s.target || rectOf(s.target())); if (!steps.length) return;
+    idx = 0; open = true;
+    const t = $('tapstart'); if (t) t.remove();                                           // the tour replaces the quick 'tap to start' prompt
+    hintGone = true; $('hint').hidden = true; $('scalemenu').hidden = false;              // the how-to line becomes the scale menu, which the last step points at
+    render(); if (focus) next.focus();
+  }
+  addEventListener('keydown', e => { if (open && e.key === 'Escape') end(); });
+  addEventListener('resize', () => { if (open) requestAnimationFrame(place); });
+  $('helpbtn').addEventListener('click', () => { if (open) end(); else start(true); });
+  if (!seen()) setTimeout(() => start(false), 900);
+  return {start, end};
+})();
 
 /* ---------- saving: still png, boil gif, mp4 with sound ---------- */
 const PAPER = [238, 235, 227], CHR = [54, 54, 59];
