@@ -1827,8 +1827,8 @@ async function showCurrent(){                          // the first page of the 
   const nav = (label, svg, off, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bknav'; b.setAttribute('aria-label', label); b.innerHTML = svg; b.disabled = off; b.onclick = fn; return b; };
   const row = document.createElement('div'); row.className = 'bkrow';
   row.append(nav('Previous', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M16 5 L8 13.2 L16.3 21"/></g><g class="f2"><path d="M15.6 5.3 L8.3 12.8 L15.8 21.3"/></g></svg>', true), media, nav('Next', '<svg class="hd" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M10 5 L18 13.2 L9.7 21"/></g><g class="f2"><path d="M10.4 5.3 L17.7 12.8 L10.2 21.3"/></g></svg>', !bkItems.length, () => showItem(0)));
-  const bar = document.createElement('div'); bar.className = 'bkbar cur', btns = document.createElement('div');
-  btns.className = 'bkbtns'; let kind = 'png', working = false;
+  const bar = document.createElement('div'), btns = document.createElement('div');
+  bar.className = 'bkbar cur'; btns.className = 'bkbtns'; let kind = 'png', working = false;
   const chips = [['png', 'sketch'], ['gif', 'gif'], ['mp4', 'video']].map(([k, l]) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.setAttribute('aria-pressed', String(k === 'png'));
     b.onclick = () => { if (working) return; kind = k; chips.forEach(c => c.setAttribute('aria-pressed', String(c === b))); go.textContent = 'save to sketchbook'; };
