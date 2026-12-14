@@ -175,7 +175,7 @@ body{font-family:var(--font-ui)}
 #snd svg,#gridbtn svg,#save svg{display:block}
 .corner .row{display:flex;flex-direction:column;align-items:flex-end;gap:0}
 #helpbtn svg{display:block}
-#tour{position:fixed;z-index:60;box-sizing:border-box;width:min(268px,calc(100vw - 24px));padding:14px 16px 8px;background:var(--paper);box-shadow:0 2px 12px rgba(47,47,52,.16);border-radius:3px;color:var(--char);font-size:12.5px;letter-spacing:.03em;line-height:1.6}
+#tour{position:fixed;z-index:60;box-sizing:border-box;width:min(268px,calc(100vw - 24px));padding:14px 16px 8px;background:var(--paper);border-radius:3px;color:var(--char);font-size:12.5px;letter-spacing:.03em;line-height:1.6}
 #tour[hidden]{display:none}
 #tour.in{animation:menuIn .35s ease both}
 #tour .tl span{display:block;opacity:0;animation:tourIn .5s ease forwards}
@@ -238,10 +238,10 @@ drag for a line.</p>
   <button class="tog" id="scan" aria-pressed="true" aria-label="Play" title="Play and stop (Space)"><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1 tri"><path d="M7 4.6 L17.6 11.1 L7.2 17.6 L6.8 4.9"/></g><g class="f2 tri"><path d="M6.8 4.9 L17.2 10.9 L6.9 17.4 L7.2 4.6"/></g><g class="f1 sq"><path d="M5.9 5.6 L16.3 5.3 L16.6 16.4 L5.6 16.7 L5.9 5.8"/></g><g class="f2 sq"><path d="M5.6 5.3 L16.6 5.8 L16.2 16.7 L5.9 16.4 L5.7 5.5"/></g></svg></button>
   <span class="sep"></span>
   <div class="grp">
-    <button class="tool" id="t-draw" data-tool="draw" aria-pressed="true" title="Draw (D)">draw</button>
-    <button class="tool" id="t-rake" data-tool="rake" aria-pressed="false" title="Rake (R)">rake</button>
-    <button class="tool" id="t-flower" data-tool="flower" aria-pressed="false" title="Flower (F)">flower</button>
-    <button class="tool" id="t-star" data-tool="star" aria-pressed="false" title="Star (S)">star</button>
+    <button class="tool" id="t-draw" data-tool="draw" aria-pressed="true" title="Draw (1)">draw</button>
+    <button class="tool" id="t-rake" data-tool="rake" aria-pressed="false" title="Rake (2)">rake</button>
+    <button class="tool" id="t-flower" data-tool="flower" aria-pressed="false" title="Flower (3)">flower</button>
+    <button class="tool" id="t-star" data-tool="star" aria-pressed="false" title="Star (4)">star</button>
   </div>
   <span class="sep"></span>
   <button id="clear" title="Clear the page">clear</button>
@@ -1346,15 +1346,15 @@ const Tour = (() => {
   const q = (...sels) => () => sels.map(x => document.querySelector(x)).filter(Boolean);
   const STEPS = [
     {mode: 'big', lines: () => [touch() ? 'tap for a dot.' : 'click for a dot.', 'hold for a circle.', 'drag for a line.']},
-    {mode: 'head', target: q('.bar .grp'), lines: () => ['pick a tool.', 'rake strums.', 'flowers and stars grow while you hold.'].concat(touch() ? [] : ['keys: d · r · f · s'])},
-    {mode: 'head', target: q('#snd', '#scan'), lines: () => ['sound and play.', 'play sweeps across your drawing.'].concat(touch() ? [] : ['space starts and stops it.'])},
-    {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo.', touch() ? 'shake your phone to clear.' : 'ctrl or cmd + z undoes.']},
+    {mode: 'head', target: q('.bar .grp'), lines: () => touch() ? ['pick a tool.'] : ['pick a tool.', 'keys: 1 · 2 · 3 · 4']},
+    {mode: 'head', target: q('#snd', '#scan'), lines: () => touch() ? ['sound and play.'] : ['sound and play.', 'space plays and stops.']},
+    {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo.'].concat(touch() ? ['shake to clear.'] : [])},
     {mode: 'list', target: q('#corner'), lines: () => {
-      const L = ['grid shows notes and beats' + (touch() ? '.' : ' (g).')];
-      if (!$('bkbtn').hidden) L.push('sketchbook holds what you keep.');
-      if (!$('dl').hidden){ L.push('record films as you draw.'); L.push('save: sketch, gif or video.'); }
-      L.push('? shows this again.'); return L; }},
-    {mode: 'head', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['choose a scale.', 'the notes on the left change to match.']}
+      const L = ['grid' + (touch() ? '.' : ' (g).')];
+      if (!$('bkbtn').hidden) L.push('sketchbook.');
+      if (!$('dl').hidden){ L.push('record.'); L.push('save.'); }
+      L.push('? reopens this.'); return L; }},
+    {mode: 'head', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['choose a scale.']}
   ];
   let card, arrow, tl, tn, next, skip, idx = 0, steps = [], open = false;
   const seen = () => { try { return !!localStorage.getItem(KEY); } catch (_) { return false; } };
