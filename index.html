@@ -1350,16 +1350,16 @@ const Tour = (() => {
   const touch = () => !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
   const q = (...sels) => () => sels.map(x => document.querySelector(x)).filter(Boolean);
   const STEPS = [
-    {mode: 'big', lines: () => [touch() ? 'tap for a dot.' : 'click for a dot.', 'hold for a circle.', 'drag for a line.']},
-    {mode: 'head', target: q('.bar .grp'), lines: () => touch() ? ['pick a tool.'] : ['pick a tool.', 'keys: 1 · 2 · 3 · 4']},
-    {mode: 'head', target: q('#snd', '#scan'), lines: () => touch() ? ['sound and play.'] : ['sound and play.', 'space plays and stops.']},
-    {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo.'].concat(touch() ? ['shake to clear.'] : [])},
-    {mode: 'head', target: q('#gridbtn'), lines: () => touch() ? ['grid.'] : ['grid.', 'key: g']},
-    {mode: 'head', target: q('#bkbtn'), lines: () => ['sketchbook.']},
-    {mode: 'head', target: q('#rec'), lines: () => ['screen record.']},
-    {mode: 'head', target: q('#save'), lines: () => ['save.']},
-    {mode: 'head', target: q('#helpbtn'), lines: () => ['this tour.']},
-    {mode: 'head', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['change the scale.']}
+    {mode: 'big', lines: () => [touch() ? 'tap for a dot' : 'click for a dot', 'hold for a circle', 'drag for a line']},
+    {mode: 'head', target: q('.bar .grp'), lines: () => touch() ? ['pick a tool'] : ['pick a tool', 'keys: 1 · 2 · 3 · 4']},
+    {mode: 'head', target: q('#snd', '#scan'), lines: () => touch() ? ['sound and play'] : ['sound and play', 'space plays and stops']},
+    {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo'].concat(touch() ? ['shake to clear'] : [])},
+    {mode: 'head', target: q('#gridbtn'), lines: () => touch() ? ['grid'] : ['grid', 'key: g']},
+    {mode: 'head', target: q('#bkbtn'), lines: () => ['your sketchbook']},
+    {mode: 'head', target: q('#rec'), lines: () => ['screen record']},
+    {mode: 'head', target: q('#save'), lines: () => ['save']},
+    {mode: 'head', target: q('#helpbtn'), lines: () => ['this tour']},
+    {mode: 'head', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['change the scale']}
   ];
   let card, arrow, tl, tn, next, skip, idx = 0, steps = [], open = false;
   const seen = () => { try { return !!localStorage.getItem(KEY); } catch (_) { return false; } };
