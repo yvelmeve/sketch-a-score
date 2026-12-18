@@ -1370,6 +1370,7 @@ const Shake = (() => {
 ['pointerup', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => Shake.start(), true));
 function setScan(on){
   scanOn = on; $('scan').setAttribute('aria-pressed', String(on));
+  if (!on) silenceAll();                          // pausing cuts every ringing note at once; only the reverb tail is left to fade
   if (on){ scan0 = performance.now(); lastPx = RTL ? W : 0; }
 }
 $('scan').addEventListener('click', () => { initAudio(); resumeAudio(); setScan(!scanOn); });
