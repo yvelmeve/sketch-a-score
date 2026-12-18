@@ -67,6 +67,8 @@ body{font-family:var(--font-ui)}
 #speed::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:var(--char-soft);border:0}
 #scalelist button{padding:5px 0}
 #scalelist button[hidden]{display:none}
+#scalelist .sub{display:flex;flex-direction:column;align-items:flex-start;padding-left:14px}
+#scalelist .sub[hidden]{display:none}
 .bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%) scale(var(--fit,1));transform-origin:50% 100%;
   display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:4px 16px;white-space:nowrap;
   width:max-content;max-width:none;padding:8px 16px;
@@ -247,7 +249,7 @@ body{font-family:var(--font-ui)}
   <p id="hint">tap for a dot. hold for a circle.
 drag for a line.</p>
   <div id="scalemenu" role="group" aria-label="Scale" hidden></div>
-  <div id="playopts"><div class="row"><button id="dirbtn" type="button" aria-label="Scan direction" title="Scan direction">left to right</button><span>scan</span></div><div class="row"><span>speed</span><input id="speed" type="range" min="0.25" max="2" step="0.05" value="1" aria-label="Play head speed"></div></div>
+  <div id="playopts"><div class="row"><input id="speed" type="range" min="0.25" max="2" step="0.05" value="1" aria-label="Play head speed"><span>speed</span></div></div>
 </header>
 
 <nav class="bar" aria-label="Tools">
@@ -743,20 +745,11 @@ const SCALES = [
   {id: 'minp', name: 'minor pent', notes: [0, 3, 5, 7, 10], flat: true},
   {id: 'maj',  name: 'major',      notes: [0, 2, 4, 5, 7, 9, 11]},
   {id: 'min',  name: 'harmonic minor', notes: [0, 2, 3, 5, 7, 8, 11], names: ['D', 'E', 'F', 'G', 'A', 'Bb', 'C#']},   // D harmonic minor: raised seventh
-  // dastgahs, an avaz and a few maqams on D, in quarter-tone steps (k = koron, a quarter-tone flat; + = sori, a quarter-tone sharp)
-  {id: 'shur', name: 'shur', notes: [0, 1.5, 3, 5, 7, 8, 10], names: ['D', 'Ek', 'F', 'G', 'A', 'Bb', 'C']},
-  {id: 'mahur', name: 'mahur', notes: [0, 2, 4, 5, 7, 9, 11], names: ['D', 'E', 'F#', 'G', 'A', 'B', 'C#']},
-  {id: 'segah', name: 'segah', notes: [0, 1.5, 3.5, 5, 6.5, 8.5, 10], names: ['D', 'Ek', 'F+', 'G', 'Ak', 'Bk', 'C']},
-  {id: 'chahargah', name: 'chahargah', notes: [0, 1.5, 4, 5, 7, 8.5, 11], names: ['D', 'Ek', 'F#', 'G', 'A', 'Bk', 'C#']},
-  {id: 'nava', name: 'nava', notes: [0, 2, 3.5, 5, 7, 9, 10], names: ['D', 'E', 'F+', 'G', 'A', 'B', 'C']},
-  {id: 'homayun', name: 'homayun', notes: [0, 1.5, 4, 5, 7, 8, 10], names: ['D', 'Ek', 'F#', 'G', 'A', 'Bb', 'C']},
-  {id: 'rastp', name: 'rast-panjgah', notes: [0, 2, 4, 5, 7, 9, 10], names: ['D', 'E', 'F#', 'G', 'A', 'B', 'C']},
-  {id: 'esf', name: 'bayat-e esfahan', notes: [0, 2, 3.5, 6, 7, 9, 10], names: ['D', 'E', 'F+', 'G#', 'A', 'B', 'C']},
-  {id: 'afs', name: 'afshari', notes: [0, 1.5, 3, 5, 6.5, 8, 10], names: ['D', 'Ek', 'F', 'G', 'Ak', 'Bb', 'C']},
-  {id: 'mrast', name: 'maqam rast', notes: [0, 2, 3.5, 5, 7, 9, 10.5], names: ['D', 'E', 'F+', 'G', 'A', 'B', 'C+']},
-  {id: 'hijaz', name: 'hijaz', notes: [0, 1, 4, 5, 7, 8, 10], names: ['D', 'Eb', 'F#', 'G', 'A', 'Bb', 'C']},
-  {id: 'saba', name: 'saba', notes: [0, 1.5, 3, 4, 7, 8, 10], names: ['D', 'Ek', 'F', 'Gb', 'A', 'Bb', 'C']},
-  {id: 'kurd', name: 'kurd', notes: [0, 1, 3, 5, 7, 8, 10], names: ['D', 'Eb', 'F', 'G', 'A', 'Bb', 'C']}
+  // persian modes on D, in quarter-tone steps (k = koron, a quarter-tone flat; + = sori, a quarter-tone sharp)
+  {id: 'chahargah', name: 'chahargah', group: 'persian', notes: [0, 1.5, 4, 5, 7, 8.5, 11], names: ['D', 'Ek', 'F#', 'G', 'A', 'Bk', 'C#']},
+  {id: 'nava', name: 'nava', group: 'persian', notes: [0, 2, 3.5, 5, 7, 9, 10], names: ['D', 'E', 'F+', 'G', 'A', 'B', 'C']},
+  {id: 'homayun', name: 'homayun', group: 'persian', notes: [0, 1.5, 4, 5, 7, 8, 10], names: ['D', 'Ek', 'F#', 'G', 'A', 'Bb', 'C']},
+  {id: 'hijaz', name: 'hijaz', group: 'persian', notes: [0, 1, 4, 5, 7, 8, 10], names: ['D', 'Eb', 'F#', 'G', 'A', 'Bb', 'C']}
 ];
 const ROOT = 50;                                                     // D3 up to D6, three octaves
 let scaleDef = SCALES[0], SCALE = scaleDef.notes, NL = SCALE.length, NOTES = NL * (scaleDef.oct || 3) + 1, SM = Math.max(1, Math.round(NL / 6));   // SM: how many scale steps make roughly a 'third' in chords
@@ -1183,14 +1176,21 @@ function applyScale(def){
   cur.setAttribute('aria-haspopup', 'listbox'); cur.setAttribute('aria-expanded', 'false');
   const list = document.createElement('div'); list.id = 'scalelist'; list.hidden = true; list.setAttribute('role', 'listbox');
   const close = () => { list.hidden = true; cur.setAttribute('aria-expanded', 'false'); };
-  SCALES.forEach(d => {
+  const mk = d => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = d.name; b.setAttribute('role', 'option');
     b._d = d; b.addEventListener('click', () => { initAudio(); resumeAudio(); applyScale(d); close(); cur.focus(); });
-    list.appendChild(b);
-  });
+    return b;
+  };
+  SCALES.filter(d => !d.group).forEach(d => list.appendChild(mk(d)));
+  const sub = document.createElement('div'); sub.className = 'sub'; sub.hidden = true;           // the persian modes sit under one 'persian' entry
+  SCALES.filter(d => d.group === 'persian').forEach(d => sub.appendChild(mk(d)));
+  const gb = document.createElement('button'); gb.type = 'button'; gb.textContent = 'persian'; gb.setAttribute('aria-expanded', 'false');
+  gb.addEventListener('click', () => { sub.hidden = !sub.hidden; gb.setAttribute('aria-expanded', String(!sub.hidden)); });
+  list.append(gb, sub);
   const toggle = () => {
     list.hidden = !list.hidden; cur.setAttribute('aria-expanded', String(!list.hidden));
     if (!list.hidden){                                     // other scales only, lined up under the current word
+      sub.hidden = true; gb.setAttribute('aria-expanded', 'false');
       list.querySelectorAll('button').forEach(b => { b.hidden = b._d === scaleDef; });
       list.style.left = cur.offsetLeft + 'px';
     }
@@ -1367,11 +1367,6 @@ function setScan(on){
   if (on){ scan0 = performance.now(); lastPx = RTL ? W : 0; }
 }
 $('scan').addEventListener('click', () => { initAudio(); resumeAudio(); setScan(!scanOn); });
-$('dirbtn').addEventListener('click', e => {      // turn the play head round, keeping it where it is
-  const now = performance.now(), ph = phaseAt(now);
-  RTL = !RTL; e.currentTarget.textContent = RTL ? 'right to left' : 'left to right';
-  scan0 = now - ((1 - ph) * LOOP / PSPEED) * 1000; lastPx = pxOf(1 - ph); dirty = true;
-});
 $('speed').addEventListener('input', e => {
   const now = performance.now(), el = (now - scan0) / 1000 * PSPEED;
   PSPEED = parseFloat(e.target.value) || 1; scan0 = now - el / PSPEED * 1000;
@@ -1409,7 +1404,7 @@ const Tour = (() => {
     {mode: 'head', narrow: 1, target: q('#rec'), lines: () => ['screen record']},
     {mode: 'head', narrow: 1, target: q('#save'), lines: () => ['save']},
     {mode: 'head', narrow: 1, dir: 'right', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['change the scale']},
-    {mode: 'head', narrow: 1, dir: 'right', target: q('#playopts'), lines: () => ['scan direction and speed']},
+    {mode: 'head', narrow: 1, dir: 'right', target: q('#playopts'), lines: () => ['play head speed']},
     {mode: 'head', narrow: 1, target: q('#helpbtn'), lines: () => ['repeat this tour']}
   ];
   let card, arrow, tl, tn, next, skip, idx = 0, steps = [], open = false;
