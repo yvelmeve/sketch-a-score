@@ -52,18 +52,20 @@ body{font-family:var(--font-ui)}
 #scalemenu .lbl{color:var(--char-soft)}
 #scalemenu button{background:none;border:0;margin:0;padding:2px 0;font:inherit;letter-spacing:inherit;color:var(--char-soft);cursor:pointer}
 #scalemenu button:focus-visible{outline:1px dashed var(--char);outline-offset:3px}
-#scalelist{position:absolute;left:0;top:100%;margin-top:4px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:2px 10px 2px 0;white-space:nowrap}
+#scalelist{position:absolute;left:-8px;top:100%;margin-top:4px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:4px 14px 4px 8px;white-space:nowrap;background:rgba(238,235,227,.8);border-radius:3px}
 #scalelist[hidden]{display:none}
 #scalelist{max-height:calc(100vh - 150px);overflow-y:auto;scrollbar-width:none}
 #scalelist::-webkit-scrollbar{display:none}
-#bpmval{font-size:12px;font-weight:300;letter-spacing:.03em;color:var(--char-soft);min-width:50px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bpm{display:inline-flex;align-items:baseline;gap:4px;font-size:12px;font-weight:300;letter-spacing:.03em;color:var(--char-soft);white-space:nowrap}
+#bpmval{width:30px;text-align:right;font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;margin:0;padding:0;font-variant-numeric:tabular-nums;border-radius:0}
+#bpmval:focus{outline:none;color:var(--char);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .sl{position:relative;display:inline-block;width:72px;height:22px;flex:none;color:var(--char-soft)}
 .sl svg{position:absolute;display:block;pointer-events:none}
 .sl .sltrack{left:0;top:4px;width:72px;height:14px}
 .sl .slthumb{top:5px;left:0;width:12px;height:12px;color:var(--char)}
 .sl:focus-within{outline:1px dashed var(--char);outline-offset:3px}
 #speed{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
-#scaletoast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;font-size:26px;font-weight:300;letter-spacing:.08em;color:var(--char);opacity:0;transition:opacity 1.1s ease;white-space:nowrap}
+#scaletoast{position:fixed;inset:0;z-index:4;pointer-events:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding-bottom:16vh;background:rgba(238,235,227,.62);font-size:26px;font-weight:300;letter-spacing:.08em;color:var(--char);opacity:0;transition:opacity 1.1s ease;white-space:nowrap;text-align:center}
 #scaletoast.on{opacity:1;transition:opacity .15s ease}
 #scalelist button{padding:5px 0}
 #scalelist button[hidden]{display:none}
@@ -190,7 +192,7 @@ body{font-family:var(--font-ui)}
   display:flex;align-items:center;gap:8px;text-underline-offset:5px;text-decoration-thickness:1px}
 .corner button:focus-visible{outline:1px dashed var(--char);outline-offset:3px}
 #rec svg{display:block;width:22px;height:22px}
-#snd svg,#gridbtn svg,#save svg{display:block}
+#snd svg,#gridbtn svg,#save svg,#share svg{display:block}
 .corner .row{display:flex;flex-direction:column;align-items:flex-end;gap:0}
 #helpbtn svg{display:block}
 #tour{position:fixed;z-index:60;box-sizing:border-box;width:min(268px,calc(100vw - 24px));padding:14px 16px 8px;background:var(--paper);border-radius:3px;color:var(--char);font-size:12.5px;letter-spacing:.03em;line-height:1.6}
@@ -252,7 +254,7 @@ drag for a line.</p>
 </header>
 
 <nav class="bar" aria-label="Tools">
-  <span id="bpmval" aria-hidden="true">240 bpm</span><span class="sl" id="slwrap"><svg class="hd sltrack" viewBox="0 0 72 14" width="72" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><g class="f1"><path d="M2 7.4 C14 6.2 26 8.1 38 6.9 S60 7.8 70 6.8"/></g><g class="f2"><path d="M2 6.8 C14 8 26 6.4 38 7.5 S60 6.6 70 7.4"/></g></svg><svg class="hd slthumb" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M6 1.7 C9 1.5 10.9 4 10.6 6.5 C10.3 9.1 8.1 10.6 5.6 10.3 C3.1 10 1.5 8 1.8 5.5 C2.1 3.4 3.8 1.9 6.2 1.8 Z"/></g><g class="f2"><path d="M6.2 1.5 C8.8 1.8 10.5 3.9 10.3 6.3 C10 8.9 8.3 10.7 5.8 10.5 C3.3 10.2 1.7 8.3 1.6 5.9 C1.6 3.5 3.5 1.7 6 1.6 Z"/></g></svg><input id="speed" type="range" min="60" max="480" step="5" value="240" aria-label="Play head speed in beats per minute" title="Play head speed"></span>
+  <span class="bpm"><input id="bpmval" type="text" inputmode="numeric" maxlength="3" value="120" aria-label="Beats per minute" title="Type a tempo"><span>bpm</span></span><span class="sl" id="slwrap"><svg class="hd sltrack" viewBox="0 0 72 14" width="72" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><g class="f1"><path d="M2 7.4 C14 6.2 26 8.1 38 6.9 S60 7.8 70 6.8"/></g><g class="f2"><path d="M2 6.8 C14 8 26 6.4 38 7.5 S60 6.6 70 7.4"/></g></svg><svg class="hd slthumb" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M6 1.7 C9 1.5 10.9 4 10.6 6.5 C10.3 9.1 8.1 10.6 5.6 10.3 C3.1 10 1.5 8 1.8 5.5 C2.1 3.4 3.8 1.9 6.2 1.8 Z"/></g><g class="f2"><path d="M6.2 1.5 C8.8 1.8 10.5 3.9 10.3 6.3 C10 8.9 8.3 10.7 5.8 10.5 C3.3 10.2 1.7 8.3 1.6 5.9 C1.6 3.5 3.5 1.7 6 1.6 Z"/></g></svg><input id="speed" type="range" min="30" max="300" step="5" value="120" aria-label="Play head speed in beats per minute" title="Play head speed"></span>
   <button class="tog" id="snd" aria-pressed="true" aria-label="Sound" title="Sound on or off"><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><g class="on"><path d="M2.6 8.1 L6.2 7.8 L10.4 3.8 L10.1 18.2 L6.1 14.2 L2.7 14.1 L2.5 8.3"/><path d="M13.2 7.6 Q15.5 11 13.1 14.6"/><path d="M15.9 4.7 Q20 11.1 16 17.4"/></g><g class="mut"><path d="M2.6 8.1 L3.1 8.1 L3.5 8.0 L4.0 8.0 L4.4 7.9 L4.8 7.9 L5.3 7.9 L5.8 7.8 L6.2 7.8 L6.5 7.5 L6.9 7.1 L7.2 6.8 L7.6 6.5 L8.0 6.1 L8.3 5.8 L8.7 5.5 L9.0 5.1 L9.4 4.8 L9.7 4.5 L10.1 4.1 L10.4 3.8 L10.4 4.2 L10.4 4.7 L10.4 5.1 L10.4 5.6 L10.4 6.0 L10.3 6.5 L10.3 6.9 L10.3 7.4 L10.3 7.8 L10.3 8.3 L10.3 8.8"/><path d="M10.2 15.0 L10.2 15.5 L10.1 15.9 L10.1 16.4 L10.1 16.8 L10.1 17.3 L10.1 17.8 L10.1 18.2 L9.8 17.9 L9.4 17.5 L9.1 17.2 L8.8 16.9 L8.4 16.5"/><path d="M4.6 14.2 L4.2 14.1 L3.7 14.1 L3.2 14.1 L2.7 14.1 L2.7 13.6 L2.7 13.1 L2.7 12.7 L2.6 12.2 L2.6 11.7 L2.6 11.2 L2.6 10.7 L2.6 10.2 L2.5 9.8 L2.5 9.3 L2.5 8.8 L2.5 8.3"/><path d="M14.3 10.9 L14.3 11.1 L14.3 11.2 L14.3 11.4 L14.3 11.6 L14.3 11.8 L14.2 11.9 L14.2 12.1 L14.2 12.3 L14.1 12.5 L14.1 12.6 L14.0 12.8 L13.9 13.0 L13.9 13.2 L13.8 13.3 L13.7 13.5 L13.6 13.7 L13.5 13.9 L13.4 14.1 L13.3 14.2 L13.2 14.4 L13.1 14.6"/><path d="M17.4 7.9 L17.5 8.2 L17.6 8.5 L17.7 8.8 L17.8 9.2 L17.8 9.5 L17.9 9.8 L17.9 10.1 L17.9 10.4 L18.0 10.8 L18.0 11.1 L18.0 11.4 L18.0 11.7 L17.9 12.0 L17.9 12.3 L17.9 12.7 L17.8 13.0 L17.7 13.3 L17.7 13.6 L17.6 13.9 L17.5 14.2 L17.4 14.6 L17.3 14.9 L17.2 15.2 L17.0 15.5 L16.9 15.8 L16.7 16.1 L16.6 16.5 L16.4 16.8 L16.2 17.1 L16.0 17.4"/><path d="M2.4 19.2 L19.6 2.9"/></g></g><g class="f2"><g class="on"><path d="M2.9 7.9 L6.5 8.2 L10.1 3.6 L10.4 18 L6.4 14.5 L2.5 14.3 L2.8 7.8"/><path d="M13.5 7.8 Q15.8 11.2 13.4 14.4"/><path d="M16.2 4.9 Q20.3 10.9 15.8 17.2"/></g><g class="mut"><path d="M2.9 7.9 L3.4 7.9 L3.8 8.0 L4.2 8.0 L4.7 8.1 L5.2 8.1 L5.6 8.1 L6.0 8.2 L6.5 8.2 L6.8 7.8 L7.1 7.4 L7.4 7.0 L7.7 6.7 L8.0 6.3 L8.3 5.9 L8.6 5.5 L8.9 5.1 L9.2 4.8 L9.5 4.4 L9.8 4.0 L10.1 3.6 L10.1 4.0 L10.1 4.5 L10.1 5.0 L10.1 5.4 L10.1 5.8 L10.2 6.3 L10.2 6.8 L10.2 7.2 L10.2 7.7 L10.2 8.1 L10.2 8.6 L10.2 9.0"/><path d="M10.3 14.8 L10.3 15.3 L10.4 15.8 L10.4 16.2 L10.4 16.7 L10.4 17.1 L10.4 17.6 L10.4 18.0 L10.0 17.7 L9.7 17.4 L9.3 17.0 L8.9 16.7 L8.6 16.4"/><path d="M4.5 14.4 L4.0 14.4 L3.5 14.4 L3.0 14.3 L2.5 14.3 L2.5 13.8 L2.5 13.4 L2.6 12.9 L2.6 12.4 L2.6 12.0 L2.6 11.5 L2.6 11.1 L2.7 10.6 L2.7 10.1 L2.7 9.7 L2.7 9.2 L2.8 8.7 L2.8 8.3 L2.8 7.8"/><path d="M14.6 11.0 L14.6 11.2 L14.6 11.3 L14.6 11.5 L14.6 11.6 L14.6 11.8 L14.5 12.0 L14.5 12.1 L14.5 12.3 L14.4 12.5 L14.4 12.6 L14.3 12.8 L14.2 12.9 L14.2 13.1 L14.1 13.3 L14.0 13.4 L13.9 13.6 L13.8 13.8 L13.7 13.9 L13.6 14.1 L13.5 14.2 L13.4 14.4"/><path d="M17.8 8.2 L17.9 8.5 L18.0 8.8 L18.0 9.1 L18.1 9.4 L18.1 9.7 L18.1 10.1 L18.1 10.4 L18.2 10.7 L18.1 11.0 L18.1 11.3 L18.1 11.6 L18.1 11.9 L18.0 12.2 L18.0 12.5 L17.9 12.8 L17.8 13.1 L17.7 13.4 L17.6 13.8 L17.5 14.1 L17.4 14.4 L17.3 14.7 L17.1 15.0 L17.0 15.3 L16.8 15.6 L16.6 15.9 L16.4 16.3 L16.2 16.6 L16.0 16.9 L15.8 17.2"/><path d="M2.8 18.8 L19.8 3.3"/></g></g></svg></button>
   <button class="tog" id="scan" aria-pressed="false" aria-label="Play" title="Play and stop (Space)"><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1 tri"><path d="M7 4.6 L17.6 11.1 L7.2 17.6 L6.8 4.9"/></g><g class="f2 tri"><path d="M6.8 4.9 L17.2 10.9 L6.9 17.4 L7.2 4.6"/></g><g class="f1 sq"><path d="M5.9 5.6 L16.3 5.3 L16.6 16.4 L5.6 16.7 L5.9 5.8"/></g><g class="f2 sq"><path d="M5.6 5.3 L16.6 5.8 L16.2 16.7 L5.9 16.4 L5.7 5.5"/></g></svg></button>
   <span class="sep"></span>
@@ -277,6 +279,7 @@ drag for a line.</p>
     <button id="bkbtn" type="button" aria-label="Sketchbook" title="Sketchbook" hidden><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M6.6 3.5 L18 3.1 L18.3 18.6 L6.4 18.9 L6.5 3.7"/><path d="M3.1 6.6 L7.9 6.4"/><path d="M3 11 L7.9 10.9"/><path d="M3.2 15.4 L7.8 15.5"/></g><g class="f2"><path d="M6.4 3.3 L17.8 3.5 L18.1 18.4 L6.6 18.8 L6.3 3.5"/><path d="M3.3 6.4 L7.7 6.7"/><path d="M3.1 11.2 L7.8 10.8"/><path d="M3 15.6 L7.9 15.3"/></g></svg></button>
     <button id="rec" type="button" aria-pressed="false" aria-label="Record the page" title="Record the page as you sketch"><span id="rtime"></span><svg class="hd" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M11.2 1.9 C16.4 1.6 20.5 5.6 20.2 11 C19.9 16.3 15.7 20.3 10.6 20 C5.5 19.7 1.9 15.6 2.1 10.8 C2.3 5.9 6.1 2.2 11.4 2.1 L12.6 2.3"/><path class="inner" d="M11 6.5 C13.7 6.3 15.8 8.4 15.6 11 C15.4 13.6 13.3 15.6 10.9 15.4 C8.3 15.2 6.5 13.2 6.6 10.9 C6.7 8.5 8.6 6.6 11.1 6.6"/></g><g class="f2"><path d="M10.8 2.2 C15.9 1.7 20.2 5.9 20 11.3 C19.8 16.6 15.4 20.5 10.3 19.8 C5.3 19.5 2.2 15.2 2.4 10.4 C2.7 5.6 6.4 2.4 11.1 1.8 L12.2 1.9"/><path class="inner" d="M11.3 6.6 C13.9 6.7 15.6 8.6 15.4 11.2 C15.2 13.7 13 15.4 10.6 15.2 C8.2 15 6.7 13 6.8 10.7 C6.9 8.4 8.8 6.4 11.2 6.4"/></g></svg></button>
     <button id="save" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Save" title="Save a sketch, a gif or a video"><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M11 3.4 L11.1 14.2"/><path d="M6.7 10.2 L11 14.6 L15.4 10"/><path d="M4.1 18.5 L17.9 18.3"/></g><g class="f2"><path d="M11.2 3.2 L10.9 14"/><path d="M6.5 10 L10.9 14.4 L15.5 10.3"/><path d="M4 18.3 L18 18.6"/></g></svg></button>
+    <button id="share" type="button" aria-label="Text a link to this sketch" title="Text a link to this sketch"><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M5.2 11.6 L5.1 17.2 C5.1 17.8 5.5 18.2 6.1 18.2 L16 18.1 C16.6 18.1 17 17.7 16.9 17.1 L16.8 11.5"/><path d="M11 14.2 L11.1 3.6"/><path d="M7.3 7 L11 3.3 L14.8 7.1"/></g><g class="f2"><path d="M5 11.4 L5.2 17 C5.2 17.7 5.6 18.1 6.2 18.1 L15.9 18.3 C16.5 18.2 16.9 17.8 17 17.2 L16.9 11.7"/><path d="M11.1 14 L10.9 3.5"/><path d="M7.2 7.2 L10.9 3.4 L14.7 6.9"/></g></svg></button>
     <p id="rnote" role="status"></p>
   </div>
   <button id="helpbtn" type="button" aria-label="How to use" title="How to use"><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M7.4 8.3 C7.5 5.7 9.3 4.4 11.1 4.5 C13.1 4.6 14.6 6 14.4 7.9 C14.2 9.7 11.3 10.3 11.1 12.7"/><path d="M11 16.3 L11.1 16.6"/></g><g class="f2"><path d="M7.6 8.1 C7.4 5.8 9.5 4.6 11.3 4.4 C13.3 4.5 14.5 6.2 14.2 8 C14 9.5 11.1 10.4 11.2 12.5"/><path d="M11.2 16.2 L11.1 16.5"/></g></svg></button>
@@ -1370,16 +1373,19 @@ function setScan(on){
   if (on){ scan0 = performance.now(); lastPx = RTL ? W : 0; }
 }
 $('scan').addEventListener('click', () => { initAudio(); resumeAudio(); setScan(!scanOn); });
-const BASE_BPM = 240;                             // at normal speed the play head meets a vertical grid line (one per beat) 4 times a second
-function syncSpeed(){
-  const v = parseFloat($('speed').value) || BASE_BPM;
-  $('bpmval').textContent = v + ' bpm'; $('slwrap').querySelector('.slthumb').style.left = ((v - 60) / (480 - 60) * 60) + 'px';
-}
-$('speed').addEventListener('input', e => {
+const BASE_BPM = 120;                             // normal speed: a beat every half second, two grid lines per beat (eighth notes)
+function setBpm(v){
+  v = clamp(Math.round(v) || BASE_BPM, 20, 480);
   const now = performance.now(), el = (now - scan0) / 1000 * PSPEED;
-  PSPEED = (parseFloat(e.target.value) || BASE_BPM) / BASE_BPM; scan0 = now - el / PSPEED * 1000; syncSpeed();
-});
-syncSpeed();
+  PSPEED = v / BASE_BPM; scan0 = now - el / PSPEED * 1000;
+  $('bpmval').value = v; $('speed').value = v;
+  $('slwrap').querySelector('.slthumb').style.left = (clamp((v - 30) / 270, 0, 1) * 60) + 'px';
+}
+$('speed').addEventListener('input', e => setBpm(parseFloat(e.target.value)));
+$('bpmval').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+$('bpmval').addEventListener('change', e => setBpm(parseFloat(e.target.value)));      // type a tempo; applies on enter or when you click away
+$('bpmval').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); e.target.blur(); } });
+setBpm(BASE_BPM);
 function setGrid(on){ $('grid').hidden = !on; $('gridbtn').setAttribute('aria-pressed', String(on)); }
 $('gridbtn').addEventListener('click', () => setGrid($('grid').hidden));
 $('snd').addEventListener('click', e => {
@@ -1408,13 +1414,14 @@ const Tour = (() => {
     {mode: 'head', target: q('.bar .grp'), lines: () => touch() ? ['pick a tool'] : ['pick a tool', 'keys: 1 · 2 · 3 · 4 · 5']},
     {mode: 'head', target: q('#scan'), lines: () => touch() ? ['play / pause'] : ['play / pause', 'space plays and stops']},
     {mode: 'head', target: q('#snd'), lines: () => ['mute / unmute']},
-    {mode: 'head', target: q('#slwrap', '#bpmval'), lines: () => ['speed in bpm']},
+    {mode: 'head', target: q('#slwrap', '#bpmval'), lines: () => touch() ? ['speed in bpm'] : ['speed in bpm', 'drag or type a number']},
     {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo'].concat(touch() ? ['shake to clear'] : [])},
     {mode: 'head', narrow: 1, target: q('#gridbtn'), lines: () => touch() ? ['grid'] : ['grid', 'key: g']},
     {mode: 'head', narrow: 1, target: q('#bkbtn'), lines: () => ['your sketchbook']},
     {mode: 'head', narrow: 1, target: q('#rec'), lines: () => ['screen record']},
     {mode: 'head', narrow: 1, target: q('#save'), lines: () => ['save']},
     {mode: 'head', narrow: 1, dir: 'right', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['change the scale']},
+    {mode: 'head', narrow: 1, target: q('#share'), lines: () => ['text a link']},
     {mode: 'head', narrow: 1, target: q('#helpbtn'), lines: () => ['repeat this tour']}
   ];
   let card, arrow, tl, tn, next, skip, idx = 0, steps = [], open = false;
@@ -1499,10 +1506,61 @@ const Tour = (() => {
   addEventListener('keydown', e => { if (open && e.key === 'Escape') end(); });
   addEventListener('resize', () => { if (open) requestAnimationFrame(place); });
   $('helpbtn').addEventListener('click', () => { if (open) end(); else start(true); });
-  setTimeout(() => start(false), 900);                                                   // the tour opens on every load
+  if (!/^#d=/.test(location.hash)) setTimeout(() => start(false), 900);                 // the tour opens on every load, except when a shared sketch is being opened
   return {start, end};
 })();
 
+/* ---------- sharing: the sketch travels inside the link ---------- */
+const SITE = 'https://yvelmeve.github.io/sketch-a-score/', TYPES = ['dot', 'circle', 'line', 'rake', 'flower', 'star'];
+const b64u = u8 => { let t = ''; for (let i = 0; i < u8.length; i++) t += String.fromCharCode(u8[i]); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = t => { const b = atob(t.replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+async function pipe(kind, bytes){ const st = new (kind === 'z' ? CompressionStream : DecompressionStream)('deflate-raw'), w = st.writable.getWriter(); w.write(bytes); w.close(); return new Uint8Array(await new Response(st.readable).arrayBuffer()); }
+function packSketch(cap){                          // positions are stored as fractions of the page, so any screen can open it
+  const U = Math.min(W, H), rows = [];
+  for (const s of strokes){
+    const t = TYPES.indexOf(s.type); if (t < 0 || !s.pts.length) continue;
+    let P = s.pts;
+    if ((s.type === 'line' || s.type === 'rake') && P.length > cap){ const q = []; for (let i = 0; i < cap; i++) q.push(P[Math.round(i * (P.length - 1) / (cap - 1))]); P = q; }
+    const row = [t, s.seed, Math.round(s.r / U * 1000), Math.round(s.ang * 100)]; let px = 0, py = 0;
+    for (const p of P){ const x = Math.round(p.x / W * 1000), y = Math.round(p.y / H * 1000); row.push(x - px, y - py); px = x; py = y; }
+    rows.push(row);
+  }
+  return {v: 1, sc: scaleDef.id, b: Math.round(PSPEED * BASE_BPM), s: rows};
+}
+async function shareUrl(){
+  let best = '';
+  for (const cap of [140, 90, 60, 36]){
+    const json = JSON.stringify(packSketch(cap)); let tag = 'p', bytes = new TextEncoder().encode(json);
+    if (window.CompressionStream){ try { bytes = await pipe('z', bytes); tag = 'z'; } catch (_) {} }
+    best = SITE + '#d=' + tag + b64u(bytes);
+    if (best.length < 3800) break;                 // short enough for a text message
+  }
+  return best;
+}
+async function openShared(code){
+  const tag = code[0]; let bytes = unb64u(code.slice(1));
+  if (tag === 'z') bytes = await pipe('d', bytes);
+  const o = JSON.parse(new TextDecoder().decode(bytes)); if (!o || o.v !== 1 || !Array.isArray(o.s)) throw new Error('bad link');
+  const U = Math.min(W, H); strokes = []; redoStack = [];
+  for (const row of o.s){
+    const type = TYPES[row[0]]; if (!type) continue;
+    const s = newStroke(type, row[1] | 0); s.r = row[2] / 1000 * U; s.ang = row[3] / 100; let x = 0, y = 0;
+    for (let i = 4; i + 1 < row.length; i += 2){ x += row[i]; y += row[i + 1]; s.pts.push({x: x / 1000 * W, y: y / 1000 * H}); }
+    if (s.pts.length) commit(s);
+  }
+  const d = SCALES.find(d => d.id === o.sc); if (d) applyScale(d);
+  if (o.b) setBpm(o.b);
+  circleVer++; dirty = true; syncUR();
+}
+$('share').addEventListener('click', async () => {
+  if (!strokes.length){ setNote('draw something first'); return; }
+  try {
+    const url = await shareUrl();
+    if (navigator.share){ try { await navigator.share({title: 'sketch-a-score', text: 'listen to my sketch', url}); return; } catch (e){ if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); setNote('link copied. paste it into a text'); }
+    catch (_) { window.prompt('copy this link', url); }
+  } catch (e){ console.error(e); setNote('could not make a link'); }
+});
 /* ---------- saving: still png, boil gif, mp4 with sound ---------- */
 const PAPER = [238, 235, 227], CHR = [54, 54, 59];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -2116,7 +2174,7 @@ resize();
 lastPx = W * 0.2;
 makeGrain();
 try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
-seedDrawing();
+if (/^#d=/.test(location.hash)) openShared(location.hash.slice(3)).catch(e => { console.error(e); seedDrawing(); }); else seedDrawing();
 addEventListener('resize', resize);
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 requestAnimationFrame(loop);
