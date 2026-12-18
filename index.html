@@ -2,10 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>sketch-a-score</title>
 <meta name="description" content="draw simple charcoal sketches and hear them as ambient music. a reverse music visualizer.">
 <meta name="theme-color" content="#eeebe3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="sketch-a-score">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -185,6 +188,40 @@ body{font-family:var(--font-ui)}
 #bkbtn[hidden]{display:none}
 #bkbtn svg{display:block}
 @media (max-width:520px){.mark{right:64px}#hint{white-space:pre-line}.bar{gap:2px 12px;padding:6px 12px}.bar .sep{display:none}}
+@supports (height:100dvh){html,body{height:100dvh}}
+html,body{overscroll-behavior:none;touch-action:manipulation}
+.mark{top:max(16px,env(safe-area-inset-top));left:calc(48px + env(safe-area-inset-left))}
+body .corner{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}
+.bar .brk{display:none}
+.tapmsg{position:fixed;left:0;right:0;top:38%;z-index:6;text-align:center;pointer-events:none;font-size:14px;font-weight:300;letter-spacing:.12em;color:var(--char);animation:tapIn 3s ease both}
+#installbtn[hidden]{display:none}
+@media (max-width:480px){
+  .bar{flex-wrap:wrap;width:calc(100vw - 16px);max-width:420px;row-gap:0;justify-content:center}
+  .bar .brk{display:block;flex-basis:100%;height:0;padding:0;margin:0}
+  .bar .grp{order:1}
+  .bar .brk.b1{order:2}
+  .bar .bpm,.bar .sl,.bar #snd,.bar #scan{order:3}
+  .bar .brk.b2{order:4}
+  .bar #clear,.bar #undo,.bar #redo{order:5}
+  .bar .sep{display:none}
+  #redo{margin-left:0}
+}
+@media (pointer:coarse){
+  .bar{font-size:14px}
+  .bar button{min-width:44px;min-height:44px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center}
+  .bar .grp{gap:2px}
+  .sl{height:44px}
+  .sl .sltrack{top:15px}
+  .sl .slthumb{top:16px}
+  .bpm{font-size:14px}
+  body .corner{font-size:14px}
+  body .corner button{min-width:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+  #share{order:-1}
+  #scalemenu{font-size:14px}
+  #scalemenu button,#scalelist button{padding:10px 0}
+  #scale i{font-size:11px}
+  .mark p{font-size:14px}
+}
 .corner{position:fixed;top:16px;right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:0;
   font-size:12.5px;line-height:1;letter-spacing:.03em}
 .corner[hidden]{display:none}
@@ -257,6 +294,7 @@ drag for a line.</p>
   <span class="bpm"><input id="bpmval" type="text" inputmode="numeric" maxlength="3" value="120" aria-label="Beats per minute" title="Type a tempo"><span>bpm</span></span><span class="sl" id="slwrap"><svg class="hd sltrack" viewBox="0 0 72 14" width="72" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><g class="f1"><path d="M2 7.4 C14 6.2 26 8.1 38 6.9 S60 7.8 70 6.8"/></g><g class="f2"><path d="M2 6.8 C14 8 26 6.4 38 7.5 S60 6.6 70 7.4"/></g></svg><svg class="hd slthumb" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M6 1.7 C9 1.5 10.9 4 10.6 6.5 C10.3 9.1 8.1 10.6 5.6 10.3 C3.1 10 1.5 8 1.8 5.5 C2.1 3.4 3.8 1.9 6.2 1.8 Z"/></g><g class="f2"><path d="M6.2 1.5 C8.8 1.8 10.5 3.9 10.3 6.3 C10 8.9 8.3 10.7 5.8 10.5 C3.3 10.2 1.7 8.3 1.6 5.9 C1.6 3.5 3.5 1.7 6 1.6 Z"/></g></svg><input id="speed" type="range" min="30" max="300" step="5" value="120" aria-label="Play head speed in beats per minute" title="Play head speed"></span>
   <button class="tog" id="snd" aria-pressed="true" aria-label="Sound" title="Sound on or off"><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><g class="on"><path d="M2.6 8.1 L6.2 7.8 L10.4 3.8 L10.1 18.2 L6.1 14.2 L2.7 14.1 L2.5 8.3"/><path d="M13.2 7.6 Q15.5 11 13.1 14.6"/><path d="M15.9 4.7 Q20 11.1 16 17.4"/></g><g class="mut"><path d="M2.6 8.1 L3.1 8.1 L3.5 8.0 L4.0 8.0 L4.4 7.9 L4.8 7.9 L5.3 7.9 L5.8 7.8 L6.2 7.8 L6.5 7.5 L6.9 7.1 L7.2 6.8 L7.6 6.5 L8.0 6.1 L8.3 5.8 L8.7 5.5 L9.0 5.1 L9.4 4.8 L9.7 4.5 L10.1 4.1 L10.4 3.8 L10.4 4.2 L10.4 4.7 L10.4 5.1 L10.4 5.6 L10.4 6.0 L10.3 6.5 L10.3 6.9 L10.3 7.4 L10.3 7.8 L10.3 8.3 L10.3 8.8"/><path d="M10.2 15.0 L10.2 15.5 L10.1 15.9 L10.1 16.4 L10.1 16.8 L10.1 17.3 L10.1 17.8 L10.1 18.2 L9.8 17.9 L9.4 17.5 L9.1 17.2 L8.8 16.9 L8.4 16.5"/><path d="M4.6 14.2 L4.2 14.1 L3.7 14.1 L3.2 14.1 L2.7 14.1 L2.7 13.6 L2.7 13.1 L2.7 12.7 L2.6 12.2 L2.6 11.7 L2.6 11.2 L2.6 10.7 L2.6 10.2 L2.5 9.8 L2.5 9.3 L2.5 8.8 L2.5 8.3"/><path d="M14.3 10.9 L14.3 11.1 L14.3 11.2 L14.3 11.4 L14.3 11.6 L14.3 11.8 L14.2 11.9 L14.2 12.1 L14.2 12.3 L14.1 12.5 L14.1 12.6 L14.0 12.8 L13.9 13.0 L13.9 13.2 L13.8 13.3 L13.7 13.5 L13.6 13.7 L13.5 13.9 L13.4 14.1 L13.3 14.2 L13.2 14.4 L13.1 14.6"/><path d="M17.4 7.9 L17.5 8.2 L17.6 8.5 L17.7 8.8 L17.8 9.2 L17.8 9.5 L17.9 9.8 L17.9 10.1 L17.9 10.4 L18.0 10.8 L18.0 11.1 L18.0 11.4 L18.0 11.7 L17.9 12.0 L17.9 12.3 L17.9 12.7 L17.8 13.0 L17.7 13.3 L17.7 13.6 L17.6 13.9 L17.5 14.2 L17.4 14.6 L17.3 14.9 L17.2 15.2 L17.0 15.5 L16.9 15.8 L16.7 16.1 L16.6 16.5 L16.4 16.8 L16.2 17.1 L16.0 17.4"/><path d="M2.4 19.2 L19.6 2.9"/></g></g><g class="f2"><g class="on"><path d="M2.9 7.9 L6.5 8.2 L10.1 3.6 L10.4 18 L6.4 14.5 L2.5 14.3 L2.8 7.8"/><path d="M13.5 7.8 Q15.8 11.2 13.4 14.4"/><path d="M16.2 4.9 Q20.3 10.9 15.8 17.2"/></g><g class="mut"><path d="M2.9 7.9 L3.4 7.9 L3.8 8.0 L4.2 8.0 L4.7 8.1 L5.2 8.1 L5.6 8.1 L6.0 8.2 L6.5 8.2 L6.8 7.8 L7.1 7.4 L7.4 7.0 L7.7 6.7 L8.0 6.3 L8.3 5.9 L8.6 5.5 L8.9 5.1 L9.2 4.8 L9.5 4.4 L9.8 4.0 L10.1 3.6 L10.1 4.0 L10.1 4.5 L10.1 5.0 L10.1 5.4 L10.1 5.8 L10.2 6.3 L10.2 6.8 L10.2 7.2 L10.2 7.7 L10.2 8.1 L10.2 8.6 L10.2 9.0"/><path d="M10.3 14.8 L10.3 15.3 L10.4 15.8 L10.4 16.2 L10.4 16.7 L10.4 17.1 L10.4 17.6 L10.4 18.0 L10.0 17.7 L9.7 17.4 L9.3 17.0 L8.9 16.7 L8.6 16.4"/><path d="M4.5 14.4 L4.0 14.4 L3.5 14.4 L3.0 14.3 L2.5 14.3 L2.5 13.8 L2.5 13.4 L2.6 12.9 L2.6 12.4 L2.6 12.0 L2.6 11.5 L2.6 11.1 L2.7 10.6 L2.7 10.1 L2.7 9.7 L2.7 9.2 L2.8 8.7 L2.8 8.3 L2.8 7.8"/><path d="M14.6 11.0 L14.6 11.2 L14.6 11.3 L14.6 11.5 L14.6 11.6 L14.6 11.8 L14.5 12.0 L14.5 12.1 L14.5 12.3 L14.4 12.5 L14.4 12.6 L14.3 12.8 L14.2 12.9 L14.2 13.1 L14.1 13.3 L14.0 13.4 L13.9 13.6 L13.8 13.8 L13.7 13.9 L13.6 14.1 L13.5 14.2 L13.4 14.4"/><path d="M17.8 8.2 L17.9 8.5 L18.0 8.8 L18.0 9.1 L18.1 9.4 L18.1 9.7 L18.1 10.1 L18.1 10.4 L18.2 10.7 L18.1 11.0 L18.1 11.3 L18.1 11.6 L18.1 11.9 L18.0 12.2 L18.0 12.5 L17.9 12.8 L17.8 13.1 L17.7 13.4 L17.6 13.8 L17.5 14.1 L17.4 14.4 L17.3 14.7 L17.1 15.0 L17.0 15.3 L16.8 15.6 L16.6 15.9 L16.4 16.3 L16.2 16.6 L16.0 16.9 L15.8 17.2"/><path d="M2.8 18.8 L19.8 3.3"/></g></g></svg></button>
   <button class="tog" id="scan" aria-pressed="false" aria-label="Play" title="Play and stop (Space)"><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1 tri"><path d="M7 4.6 L17.6 11.1 L7.2 17.6 L6.8 4.9"/></g><g class="f2 tri"><path d="M6.8 4.9 L17.2 10.9 L6.9 17.4 L7.2 4.6"/></g><g class="f1 sq"><path d="M5.9 5.6 L16.3 5.3 L16.6 16.4 L5.6 16.7 L5.9 5.8"/></g><g class="f2 sq"><path d="M5.6 5.3 L16.6 5.8 L16.2 16.7 L5.9 16.4 L5.7 5.5"/></g></svg></button>
+  <span class="brk b1"></span>
   <span class="sep"></span>
   <div class="grp">
     <button class="tool" id="t-draw" data-tool="draw" aria-pressed="true" title="Draw (1)">draw</button>
@@ -265,6 +303,7 @@ drag for a line.</p>
     <button class="tool" id="t-flower" data-tool="flower" aria-pressed="false" title="Flower (4)">flower</button>
     <button class="tool" id="t-star" data-tool="star" aria-pressed="false" title="Star (5)">star</button>
   </div>
+  <span class="brk b2"></span>
   <span class="sep"></span>
   <button id="clear" title="Clear the page">clear</button>
   <button id="undo" aria-label="Undo" title="Undo (Ctrl or Cmd + Z)"><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><g transform="translate(11 11) scale(.68) translate(-11 -11.2)" stroke-width="2.2"><path d="M4.3 20.5 C9 21.2 14.6 20.9 17.6 17.6 C20.2 15.6 20.2 10.6 17.4 8.6 C15.8 6.9 11 6.4 6.1 6.6 L2.9 6.8"/><path d="M11.3 1.3 L2.9 6.8 L11.1 11.1"/></g></g><g class="f2"><g transform="translate(11 11) scale(.68) translate(-11 -11.2)" stroke-width="2.2"><path d="M4.5 20.3 C9.2 21 14.4 21.1 17.5 17.8 C20.3 15.4 20.3 10.4 17.3 8.4 C15.6 6.6 11.1 6.6 6.2 6.4 L3.1 6.9"/><path d="M11.5 1.5 L3.1 6.9 L11 10.9"/></g></g></svg></button>
@@ -282,6 +321,7 @@ drag for a line.</p>
     <button id="share" type="button" aria-label="Share this drawing as a link" title="Share this drawing as a link"><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><g transform="rotate(-45 11 11)"><rect x="1.9" y="7.6" width="10.2" height="6.8" rx="3.4"/><rect x="9.9" y="7.5" width="10.2" height="6.9" rx="3.4"/></g></g><g class="f2"><g transform="rotate(-45 11 11)"><rect x="2.1" y="7.4" width="10" height="7" rx="3.5"/><rect x="10.1" y="7.7" width="10.1" height="6.7" rx="3.3"/></g></g></svg></button>
     <p id="rnote" role="status"></p>
   </div>
+  <button id="installbtn" type="button" hidden title="Add to home screen">install</button>
   <button id="helpbtn" type="button" aria-label="How to use" title="How to use"><svg class="hd" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="f1"><path d="M7.4 8.3 C7.5 5.7 9.3 4.4 11.1 4.5 C13.1 4.6 14.6 6 14.4 7.9 C14.2 9.7 11.3 10.3 11.1 12.7"/><path d="M11 16.3 L11.1 16.6"/></g><g class="f2"><path d="M7.6 8.1 C7.4 5.8 9.5 4.6 11.3 4.4 C13.3 4.5 14.5 6.2 14.2 8 C14 9.5 11.1 10.4 11.2 12.5"/><path d="M11.2 16.2 L11.1 16.5"/></g></svg></button>
 </div>
 
@@ -344,7 +384,7 @@ const $ = id => document.getElementById(id);
 const cv = $('c'), ov = $('o'), stage = $('stage');
 const g = cv.getContext('2d'), og = ov.getContext('2d');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FPS = reduce ? 3 : 9;          // boil rate
+let FPS = reduce ? 3 : 9;            // boil rate (slower on a low battery)
 const VARIANTS = 4;                  // distinct wobble frames in the boil cycle
 const AMP = reduce ? 1 : 1.9;        // wobble amplitude in px
 const CH = 'rgb(54,54,59)';
@@ -1242,6 +1282,7 @@ function onMove(x, y, ts){
 }
 function onDown(e){
   if (ptr || busy || e.button > 0) return;
+  if (e.pointerType === 'touch' && (e.width > 40 || e.height > 40)) return;      // a resting palm is not a mark
   initAudio(); resumeAudio();
   if (fresh){                                    // first interaction: the default drawing fades away and you start on a blank page
     fresh = false;
@@ -1280,6 +1321,7 @@ function onUp(e){
   const p = ptr;
   if (!p || (e && e.pointerId !== p.id)) return;
   ptr = null; clearTimeout(p.timer);
+  if (TF.armed){ voiceStop(p.voice); if (p.pad) padStop(p.pad); live = null; dirty = true; return; }      // two fingers landed together: that is an undo tap, not a mark
   const idx = yToIdx(p.y0), now = AC ? AC.currentTime : 0;
   if (p.mode === 'pending'){
     const s = newStroke('dot'); s.pts = [{x: p.x0, y: p.y0}]; commit(s);
@@ -1314,6 +1356,24 @@ stage.addEventListener('pointermove', e => {
 stage.addEventListener('pointerup', onUp);
 stage.addEventListener('pointercancel', onUp);
 stage.addEventListener('contextmenu', e => e.preventDefault());
+const TF = {ids: new Map(), t0: 0, moved: false, armed: false};        // two-finger tap = undo
+stage.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  if (!TF.ids.size){ TF.t0 = e.timeStamp; TF.moved = false; TF.armed = false; }
+  TF.ids.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (TF.ids.size === 2 && e.timeStamp - TF.t0 < 350) TF.armed = true;
+});
+stage.addEventListener('pointermove', e => {
+  const o = TF.ids.get(e.pointerId); if (o && Math.hypot(e.clientX - o.x, e.clientY - o.y) > 14) TF.moved = true;
+});
+['pointerup', 'pointercancel'].forEach(t => stage.addEventListener(t, e => {
+  if (!TF.ids.has(e.pointerId)) return;
+  TF.ids.delete(e.pointerId);
+  if (TF.ids.size) return;
+  const ok = TF.armed && !TF.moved && t === 'pointerup' && e.timeStamp - TF.t0 < 450;
+  TF.armed = false;
+  if (ok) undo();
+}));
 
 /* ---------- toolbar ---------- */
 function setTool(t){
@@ -1333,6 +1393,18 @@ $('redo').addEventListener('click', redo);
 $('clear').addEventListener('click', () => { if (ptr || busy) return; strokes = []; redoStack = []; circleVer++; silenceAll(); dirty = true; syncUR(); });
 
 /* ---------- shake to clear (phones) ---------- */
+function tapMsg(text, sec){                     // a short centred prompt that fades by itself
+  const old = document.getElementById('tapmsg'); if (old) old.remove();
+  const t = document.createElement('p'); t.id = 'tapmsg'; t.className = 'tapmsg'; t.textContent = text; t.style.animationDuration = sec + 's'; t.setAttribute('role', 'status');
+  document.body.appendChild(t); setTimeout(() => t.remove(), sec * 1000);
+}
+let shakeAt = 0;
+function shakeClear(){                          // the first shake asks, a second one within a few seconds clears
+  if (ptr || busy || !strokes.length) return;
+  const now = performance.now();
+  if (shakeAt && now - shakeAt > 1200 && now - shakeAt < 4500){ shakeAt = 0; const m = document.getElementById('tapmsg'); if (m) m.remove(); fadeClear(); return; }
+  if (!shakeAt || now - shakeAt >= 4500){ shakeAt = now; tapMsg('shake again to clear', 4); }
+}
 function fadeClear(){                           // wipe the page, letting the old drawing fade out
   if (ptr || busy || !strokes.length) return;
   const g = document.createElement('canvas'); g.width = cv.width; g.height = cv.height;
@@ -1353,7 +1425,7 @@ const Shake = (() => {
     if (hits.length >= 3){                                            // three jolts in under a second = a shake
       hits = [];
       if (!$('pv').hidden || !$('bk').hidden) return;
-      fadeClear();
+      shakeClear();
     }
   };
   return {
@@ -1368,6 +1440,20 @@ const Shake = (() => {
   };
 })();
 ['pointerup', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => Shake.start(), true));
+(function(){                                    // if the phone still has not let sound start after a tap, say so once
+  let told = false;
+  document.addEventListener('pointerup', () => { setTimeout(() => { if (told || !soundOn || !AC || AC.state === 'running') return; told = true; tapMsg('tap again for sound', 3); }, 800); }, true);
+})();
+(function(){                                    // a low battery gets a slower boil
+  if (!navigator.getBattery || reduce) return;
+  navigator.getBattery().then(b => { const f = () => { FPS = !b.charging && b.level < 0.2 ? 5 : 9; }; f(); b.addEventListener('levelchange', f); b.addEventListener('chargingchange', f); }).catch(() => {});
+})();
+(function(){                                    // add to home screen where the browser offers it
+  let ev = null; const b = $('installbtn');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; b.hidden = false; });
+  b.addEventListener('click', () => { if (!ev) return; ev.prompt(); ev.userChoice.finally(() => { ev = null; b.hidden = true; }); });
+  addEventListener('appinstalled', () => { b.hidden = true; });
+})();
 function setScan(on){
   scanOn = on; $('scan').setAttribute('aria-pressed', String(on));
   if (!on) silenceAll();                          // pausing cuts every ringing note at once; only the reverb tail is left to fade
@@ -1425,6 +1511,7 @@ const Tour = (() => {
     {mode: 'head', narrow: 1, dir: 'right', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['change the scale']},
     {mode: 'head', narrow: 1, target: q('#helpbtn'), lines: () => ['repeat this tour']}
   ];
+  if (touch()){ const i = STEPS.findIndex(x => x.lines && String(x.lines()) === 'save'); if (i >= 0 && STEPS[i + 1] && String(STEPS[i + 1].lines()) === 'share this drawing'){ const t = STEPS[i]; STEPS[i] = STEPS[i + 1]; STEPS[i + 1] = t; } }     // share sits above save on phones
   let card, arrow, tl, tn, next, skip, idx = 0, steps = [], open = false;
   const seen = () => { try { return !!localStorage.getItem(KEY); } catch (_) { return false; } };
   const rectOf = els => {
@@ -1542,6 +1629,9 @@ async function openShared(code){
   const tag = code[0]; let bytes = unb64u(code.slice(1));
   if (tag === 'z') bytes = await pipe('d', bytes);
   const o = JSON.parse(new TextDecoder().decode(bytes)); if (!o || o.v !== 1 || !Array.isArray(o.s)) throw new Error('bad link');
+  applyPacked(o, false);
+}
+function applyPacked(o, quiet){
   const U = Math.min(W, H); strokes = []; redoStack = [];
   for (const row of o.s){
     const type = TYPES[row[0]]; if (!type) continue;
@@ -1549,8 +1639,7 @@ async function openShared(code){
     for (let i = 4; i + 1 < row.length; i += 2){ x += row[i]; y += row[i + 1]; s.pts.push({x: x / 1000 * W, y: y / 1000 * H}); }
     if (s.pts.length) commit(s);
   }
-  const d = SCALES.find(d => d.id === o.sc); if (d) applyScale(d);
-  if (o.b) setBpm(o.b);
+  if (!quiet){ const d = SCALES.find(d => d.id === o.sc); if (d) applyScale(d); if (o.b) setBpm(o.b); }
   circleVer++; dirty = true; syncUR();
 }
 $('share').addEventListener('click', async () => {
@@ -2132,6 +2221,7 @@ function fitBar(){                              // shrink the toolbar to fit nar
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBar);
 function resize(){
+  const keep = (W && H && strokes.length && !ptr && !busy && (W >= H) !== (innerWidth >= innerHeight)) ? packSketch(1e6) : null;   // turning the phone keeps the drawing in place
   W = innerWidth; H = innerHeight;
   { const nb = W < 700 ? 16 : 32;                 // tempo stays 120 bpm; narrow screens just get a shorter bar of beats
     if (nb !== BEATS){
@@ -2143,6 +2233,7 @@ function resize(){
   ov.width = W; ov.height = H;                                                    // overlay is thin and soft: 1x is enough
   for (const c of [cv, ov]){ c.style.width = W + 'px'; c.style.height = H + 'px'; }
   buildScale(); fitBar(); dirty = true;
+  if (keep) applyPacked(keep, true);
 }
 let lastFi = -1, lastDraw = 0;
 function loop(now){
