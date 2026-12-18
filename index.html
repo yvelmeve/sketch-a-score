@@ -54,6 +54,17 @@ body{font-family:var(--font-ui)}
 #scalemenu button:focus-visible{outline:1px dashed var(--char);outline-offset:3px}
 #scalelist{position:absolute;left:0;top:100%;margin-top:4px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:2px 10px 2px 0;white-space:nowrap}
 #scalelist[hidden]{display:none}
+#scalelist{max-height:calc(100vh - 150px);overflow-y:auto;scrollbar-width:none}
+#scalelist::-webkit-scrollbar{display:none}
+#playopts{display:flex;flex-direction:column;align-items:flex-start;gap:2px;pointer-events:auto;font-size:12px;font-weight:300;color:var(--char-soft)}
+#playopts .row{display:flex;align-items:center;gap:6px}
+#playopts button{background:none;border:0;margin:0;padding:2px 0;font:inherit;letter-spacing:inherit;color:var(--char-soft);cursor:pointer}
+#playopts button:focus-visible,#speed:focus-visible{outline:1px dashed var(--char);outline-offset:3px}
+#speed{-webkit-appearance:none;appearance:none;width:84px;height:16px;background:none;margin:0;padding:0;cursor:pointer}
+#speed::-webkit-slider-runnable-track{height:1px;background:var(--char-faint)}
+#speed::-moz-range-track{height:1px;background:var(--char-faint)}
+#speed::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;border-radius:50%;background:var(--char-soft);border:0;margin-top:-4px}
+#speed::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:var(--char-soft);border:0}
 #scalelist button{padding:5px 0}
 #scalelist button[hidden]{display:none}
 .bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%) scale(var(--fit,1));transform-origin:50% 100%;
@@ -236,6 +247,7 @@ body{font-family:var(--font-ui)}
   <p id="hint">tap for a dot. hold for a circle.
 drag for a line.</p>
   <div id="scalemenu" role="group" aria-label="Scale" hidden></div>
+  <div id="playopts"><div class="row"><button id="dirbtn" type="button" aria-label="Scan direction" title="Scan direction">left to right</button><span>scan</span></div><div class="row"><span>speed</span><input id="speed" type="range" min="0.25" max="2" step="0.05" value="1" aria-label="Play head speed"></div></div>
 </header>
 
 <nav class="bar" aria-label="Tools">
@@ -582,6 +594,7 @@ function buildEvents(s){
   }
   ev.sort((a, b) => a.x - b.x);
   for (let i = 1; i < ev.length; i++) if (ev[i].x < ev[i - 1].x + 3.2) ev[i].x = ev[i - 1].x + 3.2;
+  ev.forEach(e => { e.xr = e.k === 'sweep' ? e.x1 : e.k === 'pad' ? e.cx + e.r : e.x; });   // where the play head meets it when scanning right to left
   return ev;
 }
 
@@ -677,6 +690,9 @@ function renderInk(v){ paintInk(g, cv.width, cv.height, DPR, v, true); }
 const BPM = 120;
 let BEATS = 32, LOOP = BEATS * 30 / BPM;       // grid lines are eighth notes at 120 bpm (0.25 s apart): one sweep is 8 s on wide screens, 4 s on narrow ones
 let scanOn = false, scan0 = performance.now() - LOOP * 1000 * 0.2, lastPx = W * 0.2;
+let RTL = false, PSPEED = 1;                      // scan direction (right to left) and play head speed
+const phaseAt = now => ((((now - scan0) / 1000) * PSPEED) % LOOP) / LOOP;
+const pxOf = ph => RTL ? W * (1 - ph) : W * ph;
 const pulses = [];
 let pulseSink = pulses, pulseClock = null;        // export redirects pulses to its own list and clock
 function pulse(x, y, r0, r1, life, a = 0.4, delay = 0){
@@ -716,7 +732,7 @@ function drawOverlay(now){
   og.setTransform(1, 0, 0, 1, 0, 0);
   og.clearRect(0, 0, ov.width, ov.height);
   for (let i = pulses.length - 1; i >= 0; i--) if ((now - pulses[i].t) / 1000 >= pulses[i].life) pulses.splice(i, 1);
-  paintOverlay(og, 1, now, pulses, scanOn ? (((now - scan0) / 1000) % LOOP) / LOOP * W : null);
+  paintOverlay(og, 1, now, pulses, scanOn ? pxOf(phaseAt(now)) : null);
 }
 
 /* ---------- audio ---------- */
@@ -726,7 +742,21 @@ const SCALES = [
   {id: 'majp', name: 'major pent', notes: [0, 2, 4, 7, 9]},
   {id: 'minp', name: 'minor pent', notes: [0, 3, 5, 7, 10], flat: true},
   {id: 'maj',  name: 'major',      notes: [0, 2, 4, 5, 7, 9, 11]},
-  {id: 'min',  name: 'harmonic minor', notes: [0, 2, 3, 5, 7, 8, 11], names: ['D', 'E', 'F', 'G', 'A', 'Bb', 'C#']}   // D harmonic minor: raised seventh
+  {id: 'min',  name: 'harmonic minor', notes: [0, 2, 3, 5, 7, 8, 11], names: ['D', 'E', 'F', 'G', 'A', 'Bb', 'C#']},   // D harmonic minor: raised seventh
+  // dastgahs, an avaz and a few maqams on D, in quarter-tone steps (k = koron, a quarter-tone flat; + = sori, a quarter-tone sharp)
+  {id: 'shur', name: 'shur', notes: [0, 1.5, 3, 5, 7, 8, 10], names: ['D', 'Ek', 'F', 'G', 'A', 'Bb', 'C']},
+  {id: 'mahur', name: 'mahur', notes: [0, 2, 4, 5, 7, 9, 11], names: ['D', 'E', 'F#', 'G', 'A', 'B', 'C#']},
+  {id: 'segah', name: 'segah', notes: [0, 1.5, 3.5, 5, 6.5, 8.5, 10], names: ['D', 'Ek', 'F+', 'G', 'Ak', 'Bk', 'C']},
+  {id: 'chahargah', name: 'chahargah', notes: [0, 1.5, 4, 5, 7, 8.5, 11], names: ['D', 'Ek', 'F#', 'G', 'A', 'Bk', 'C#']},
+  {id: 'nava', name: 'nava', notes: [0, 2, 3.5, 5, 7, 9, 10], names: ['D', 'E', 'F+', 'G', 'A', 'B', 'C']},
+  {id: 'homayun', name: 'homayun', notes: [0, 1.5, 4, 5, 7, 8, 10], names: ['D', 'Ek', 'F#', 'G', 'A', 'Bb', 'C']},
+  {id: 'rastp', name: 'rast-panjgah', notes: [0, 2, 4, 5, 7, 9, 10], names: ['D', 'E', 'F#', 'G', 'A', 'B', 'C']},
+  {id: 'esf', name: 'bayat-e esfahan', notes: [0, 2, 3.5, 6, 7, 9, 10], names: ['D', 'E', 'F+', 'G#', 'A', 'B', 'C']},
+  {id: 'afs', name: 'afshari', notes: [0, 1.5, 3, 5, 6.5, 8, 10], names: ['D', 'Ek', 'F', 'G', 'Ak', 'Bb', 'C']},
+  {id: 'mrast', name: 'maqam rast', notes: [0, 2, 3.5, 5, 7, 9, 10.5], names: ['D', 'E', 'F+', 'G', 'A', 'B', 'C+']},
+  {id: 'hijaz', name: 'hijaz', notes: [0, 1, 4, 5, 7, 8, 10], names: ['D', 'Eb', 'F#', 'G', 'A', 'Bb', 'C']},
+  {id: 'saba', name: 'saba', notes: [0, 1.5, 3, 4, 7, 8, 10], names: ['D', 'Ek', 'F', 'Gb', 'A', 'Bb', 'C']},
+  {id: 'kurd', name: 'kurd', notes: [0, 1, 3, 5, 7, 8, 10], names: ['D', 'Eb', 'F', 'G', 'A', 'Bb', 'C']}
 ];
 const ROOT = 50;                                                     // D3 up to D6, three octaves
 let scaleDef = SCALES[0], SCALE = scaleDef.notes, NL = SCALE.length, NOTES = NL * (scaleDef.oct || 3) + 1, SM = Math.max(1, Math.round(NL / 6));   // SM: how many scale steps make roughly a 'third' in chords
@@ -985,7 +1015,7 @@ function bowedWave(){                           // a string: sawtooth rounded by
 function sweepVoice(ev, t){                  // one bowed, cello-like voice; pitch follows the line's height
   if (!AC || !soundOn || (capVoices && voices > MAXV - 4)) return;
   const pts = ev.pts, x0 = ev.x0, x1 = ev.x1, along = (x1 - x0) >= 2;
-  const dur = clamp((x1 - x0) / W * LOOP, 0.6, LOOP), N = 96, ys = new Float32Array(N), pn = new Float32Array(N);
+  const dur = clamp((x1 - x0) / W * LOOP / PSPEED, 0.6, LOOP / PSPEED), N = 96, ys = new Float32Array(N), pn = new Float32Array(N);
   for (let i = 0; i < N; i++){
     const u = i / (N - 1), x = lerp(x0, x1, u);
     let y;
@@ -997,6 +1027,7 @@ function sweepVoice(ev, t){                  // one bowed, cello-like voice; pit
     }
     ys[i] = y; pn[i] = panOf(x);
   }
+  if (RTL){ ys.reverse(); pn.reverse(); }          // right to left: the line is played backwards
   let sm = ys;                                   // light smoothing, then snap to the scale with hysteresis so notes hold
   { const n2 = new Float32Array(N); for (let i = 0; i < N; i++) n2[i] = (sm[Math.max(0, i - 1)] + sm[i] + sm[Math.min(N - 1, i + 1)]) / 3; sm = n2; }
   const f = new Float32Array(N); let cur = null;
@@ -1078,11 +1109,11 @@ function trigger(ev, at){
   else if (ev.k === 'sweep'){
     sweepVoice(ev, t);
     let last = -1e9;
-    for (const p of ev.pts) if (p.x - last >= 90){ last = p.x; pulse(p.x, p.y, 3, 13, 0.7, 0.3, (p.x - ev.x0) / W * LOOP * 1000); }
+    for (const p of ev.pts) if (p.x - last >= 90){ last = p.x; pulse(p.x, p.y, 3, 13, 0.7, 0.3, (RTL ? ev.x1 - p.x : p.x - ev.x0) / W * LOOP / PSPEED * 1000); }
   }
   else if (ev.k === 'pluck'){ bell(fq(idx), pan, 0.05, t, 3.4, 0.35, 0.8, 0.03); pulse(ev.x, ev.y, 3, 15, 0.8, 0.3); }
   else if (ev.k === 'pad'){
-    const dur = clamp(2 * ev.r / W * LOOP, 1.6, 12);
+    const dur = clamp(2 * ev.r / W * LOOP / PSPEED, 1.6, 12);
     padNote(idx, pan, dur, clamp(ev.r / 260, 0.1, 1), 0.06, t);
     pulse(ev.cx, ev.y, ev.r * 0.96, ev.r * 1.1, dur, 0.34);
   } else if (ev.k === 'strum'){
@@ -1097,19 +1128,25 @@ function fireRange(lo, hi, budget){
   for (const s of strokes){
     const E = s.events;
     for (let i = 0; i < E.length; i++){
-      if (E[i].x > hi) break;
-      if (E[i].x > lo && budget.n > 0){ trigger(E[i]); budget.n--; }
+      const x = RTL ? Math.min(E[i].xr, W - 1) : E[i].x;
+      if (!RTL && x > hi) break;
+      if (x > lo && x <= hi && budget.n > 0){ trigger(E[i]); budget.n--; }
     }
   }
 }
 function stepScan(now){
-  const px = (((now - scan0) / 1000) % LOOP) / LOOP * W;
+  const px = pxOf(phaseAt(now));
   if (scanOn && AC && AC.state === 'running' && soundOn){
-    const wrapped = px < lastPx, gap = wrapped ? (W - lastPx) + px : px - lastPx;
+    const wrapped = RTL ? px > lastPx : px < lastPx, gap = wrapped ? (RTL ? lastPx + (W - px) : (W - lastPx) + px) : Math.abs(px - lastPx);
     if (gap < W * 0.15){
       const budget = {n: 12};
-      if (wrapped){ fireRange(lastPx, W + 1, budget); fireRange(-1, px, budget); }
-      else fireRange(lastPx, px, budget);
+      if (!RTL){
+        if (wrapped){ fireRange(lastPx, W + 1, budget); fireRange(-1, px, budget); }
+        else fireRange(lastPx, px, budget);
+      } else {
+        if (wrapped){ fireRange(-1, lastPx, budget); fireRange(px, W + 1, budget); }
+        else fireRange(px, lastPx, budget);
+      }
     }
   }
   lastPx = px;
@@ -1327,9 +1364,18 @@ const Shake = (() => {
 ['pointerup', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => Shake.start(), true));
 function setScan(on){
   scanOn = on; $('scan').setAttribute('aria-pressed', String(on));
-  if (on){ scan0 = performance.now(); lastPx = 0; }
+  if (on){ scan0 = performance.now(); lastPx = RTL ? W : 0; }
 }
 $('scan').addEventListener('click', () => { initAudio(); resumeAudio(); setScan(!scanOn); });
+$('dirbtn').addEventListener('click', e => {      // turn the play head round, keeping it where it is
+  const now = performance.now(), ph = phaseAt(now);
+  RTL = !RTL; e.currentTarget.textContent = RTL ? 'right to left' : 'left to right';
+  scan0 = now - ((1 - ph) * LOOP / PSPEED) * 1000; lastPx = pxOf(1 - ph); dirty = true;
+});
+$('speed').addEventListener('input', e => {
+  const now = performance.now(), el = (now - scan0) / 1000 * PSPEED;
+  PSPEED = parseFloat(e.target.value) || 1; scan0 = now - el / PSPEED * 1000;
+});
 function setGrid(on){ $('grid').hidden = !on; $('gridbtn').setAttribute('aria-pressed', String(on)); }
 $('gridbtn').addEventListener('click', () => setGrid($('grid').hidden));
 $('snd').addEventListener('click', e => {
@@ -1363,6 +1409,7 @@ const Tour = (() => {
     {mode: 'head', narrow: 1, target: q('#rec'), lines: () => ['screen record']},
     {mode: 'head', narrow: 1, target: q('#save'), lines: () => ['save']},
     {mode: 'head', narrow: 1, dir: 'right', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['change the scale']},
+    {mode: 'head', narrow: 1, dir: 'right', target: q('#playopts'), lines: () => ['scan direction and speed']},
     {mode: 'head', narrow: 1, target: q('#helpbtn'), lines: () => ['repeat this tour']}
   ];
   let card, arrow, tl, tn, next, skip, idx = 0, steps = [], open = false;
@@ -1540,7 +1587,7 @@ async function renderSound(dur, ripples){
   try {
     buildGraph(true);
     for (const s of strokes) for (const ev of s.events){
-      const te = ev.x / W * LOOP; pulseClock = te * 1000; trigger(ev, te + 0.03);
+      const te = (RTL ? W - Math.min(ev.xr, W - 1) : ev.x) / W * LOOP / PSPEED; pulseClock = te * 1000; trigger(ev, te + 0.03);
     }
   } finally {
     ({AC, master, dry, revIn, dlyIn, bellRev, bellDly, droneGain, droneFilt, outNode, soundOn, pulseSink, pulseClock, capVoices} = keep);
@@ -1550,7 +1597,7 @@ async function renderSound(dur, ripples){
 
 async function exportMP4(progress){
   if (!window.VideoEncoder || !window.AudioEncoder || !window.OfflineAudioContext || !window.VideoFrame) throw {code: 'nosupport'};
-  const {w, h} = fitSize(1280), scale = w / W, FR = 30, SR = 48000, DUR = LOOP + 4;
+  const {w, h} = fitSize(1280), scale = w / W, FR = 30, SR = 48000, DUR = LOOP / PSPEED + 4;
   const bitrate = Math.round(w * h * FR * 0.1);
   let vcodec = null;
   for (const c of ['avc1.640028', 'avc1.4d0028', 'avc1.420028']){
@@ -1591,7 +1638,7 @@ async function exportMP4(progress){
     oc.setTransform(1, 0, 0, 1, 0, 0);
     oc.fillStyle = 'rgb(' + PAPER.join(',') + ')'; oc.fillRect(0, 0, w, h);
     oc.drawImage(inkC, 0, 0);
-    paintOverlay(oc, scale, t * 1000, ripples, t <= LOOP ? t / LOOP * W : null);
+    paintOverlay(oc, scale, t * 1000, ripples, t * PSPEED <= LOOP ? pxOf(t * PSPEED / LOOP) : null);
     const vf = new VideoFrame(out, {timestamp: Math.round(i * 1e6 / FR), duration: Math.round(1e6 / FR)});
     venc.encode(vf, {keyFrame: i % 60 === 0}); vf.close();
     while (venc.encodeQueueSize > 6){ await sleep(4); if (err) throw err; }
@@ -2024,8 +2071,8 @@ function resize(){
   W = innerWidth; H = innerHeight;
   { const nb = W < 700 ? 16 : 32;                 // tempo stays 120 bpm; narrow screens just get a shorter bar of beats
     if (nb !== BEATS){
-      const now = performance.now(), ph = (((now - scan0) / 1000) % LOOP) / LOOP;
-      BEATS = nb; LOOP = BEATS * 30 / BPM; scan0 = now - ph * LOOP * 1000;     // keep the play head where it was
+      const now = performance.now(), ph = phaseAt(now);
+      BEATS = nb; LOOP = BEATS * 30 / BPM; scan0 = now - ph * LOOP * 1000 / PSPEED;     // keep the play head where it was
     } } DPR = Math.min(window.devicePixelRatio || 1, 2);
   if (W * H * DPR * DPR > 3.2e6) DPR = Math.max(1, Math.sqrt(3.2e6 / (W * H)));   // keep big screens light
   cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
