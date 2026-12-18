@@ -38,7 +38,7 @@ body{font-family:var(--font-ui)}
 #o{pointer-events:none}
 #scale{position:fixed;left:0;top:0;width:40px;height:100%;pointer-events:none;z-index:1}
 #scale i{position:absolute;left:0;width:40px;display:flex;align-items:center;padding-left:9px;box-sizing:border-box;font-style:normal;font-size:10px;letter-spacing:.04em;color:var(--char-soft);opacity:.75}
-#scale i::before{content:"";position:absolute;left:0;top:0;width:6px;border-top:1px solid rgba(47,47,52,.35)}
+#scale i::before{content:"";position:absolute;left:0;top:50%;width:6px;border-top:1px solid rgba(47,47,52,.35)}
 #scale i.d{color:var(--char);opacity:1}
 .mark{position:fixed;top:16px;left:48px;right:16px;pointer-events:none;display:flex;flex-direction:column;gap:6px;max-width:44ch}
 .mark h1{margin:0;font-weight:400;font-size:13px;letter-spacing:.1em;text-transform:lowercase}
@@ -726,7 +726,7 @@ const SCALES = [
   {id: 'majp', name: 'major pent', notes: [0, 2, 4, 7, 9]},
   {id: 'minp', name: 'minor pent', notes: [0, 3, 5, 7, 10], flat: true},
   {id: 'maj',  name: 'major',      notes: [0, 2, 4, 5, 7, 9, 11]},
-  {id: 'min',  name: 'minor',      notes: [0, 2, 3, 5, 7, 8, 10], flat: true}
+  {id: 'min',  name: 'harmonic minor', notes: [0, 2, 3, 5, 7, 8, 11], names: ['D', 'E', 'F', 'G', 'A', 'Bb', 'C#']}   // D harmonic minor: raised seventh
 ];
 const ROOT = 50;                                                     // D3 up to D6, three octaves
 let scaleDef = SCALES[0], SCALE = scaleDef.notes, NL = SCALE.length, NOTES = NL * (scaleDef.oct || 3) + 1, SM = Math.max(1, Math.round(NL / 6));   // SM: how many scale steps make roughly a 'third' in chords
@@ -2009,8 +2009,8 @@ function buildScale(){                         // note names down the left edge,
     if (!scaleDef.names && m % 12 === 2) d.className = 'd';
     el.appendChild(d);
   }
-  const gr = $('grid'); gr.textContent = '';                         // grid rows sit on the pitch-band edges
-  for (let i = 1; i < NOTES; i++){ const l = document.createElement('i'); l.style.top = Math.round(H * i / NOTES) + 'px'; gr.appendChild(l); }
+  const gr = $('grid'); gr.textContent = '';                         // grid rows run through the middle of each pitch band, so every note sits on a line
+  for (let i = 0; i < NOTES; i++){ const l = document.createElement('i'); l.style.top = Math.round(H * (1 - (i + 0.5) / NOTES)) + 'px'; gr.appendChild(l); }
   for (let k = 1; k < BEATS; k++){ const l = document.createElement('i'); l.className = 'v'; l.style.left = Math.round(W * k / BEATS) + 'px'; gr.appendChild(l); }   // the play head crosses one of these every quarter second
 }
 function fitBar(){                              // shrink the toolbar to fit narrow screens so it never wraps
