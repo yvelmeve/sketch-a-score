@@ -1282,7 +1282,6 @@ function onMove(x, y, ts){
 }
 function onDown(e){
   if (ptr || busy || e.button > 0) return;
-  if (e.pointerType === 'touch' && (e.width > 40 || e.height > 40)) return;      // a resting palm is not a mark
   initAudio(); resumeAudio();
   if (fresh){                                    // first interaction: the default drawing fades away and you start on a blank page
     fresh = false;
@@ -1359,6 +1358,7 @@ stage.addEventListener('contextmenu', e => e.preventDefault());
 const TF = {ids: new Map(), t0: 0, moved: false, armed: false};        // two-finger tap = undo
 stage.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'touch') return;
+  if (TF.ids.size && e.timeStamp - TF.t0 > 1500) TF.ids.clear();                  // forget fingers whose release was never seen
   if (!TF.ids.size){ TF.t0 = e.timeStamp; TF.moved = false; TF.armed = false; }
   TF.ids.set(e.pointerId, {x: e.clientX, y: e.clientY});
   if (TF.ids.size === 2 && e.timeStamp - TF.t0 < 350) TF.armed = true;
@@ -1392,54 +1392,11 @@ $('undo').addEventListener('click', undo);
 $('redo').addEventListener('click', redo);
 $('clear').addEventListener('click', () => { if (ptr || busy) return; strokes = []; redoStack = []; circleVer++; silenceAll(); dirty = true; syncUR(); });
 
-/* ---------- shake to clear (phones) ---------- */
 function tapMsg(text, sec){                     // a short centred prompt that fades by itself
   const old = document.getElementById('tapmsg'); if (old) old.remove();
   const t = document.createElement('p'); t.id = 'tapmsg'; t.className = 'tapmsg'; t.textContent = text; t.style.animationDuration = sec + 's'; t.setAttribute('role', 'status');
   document.body.appendChild(t); setTimeout(() => t.remove(), sec * 1000);
 }
-let shakeAt = 0;
-function shakeClear(){                          // the first shake asks, a second one within a few seconds clears
-  if (ptr || busy || !strokes.length) return;
-  const now = performance.now();
-  if (shakeAt && now - shakeAt > 1200 && now - shakeAt < 4500){ shakeAt = 0; const m = document.getElementById('tapmsg'); if (m) m.remove(); fadeClear(); return; }
-  if (!shakeAt || now - shakeAt >= 4500){ shakeAt = now; tapMsg('shake again to clear', 4); }
-}
-function fadeClear(){                           // wipe the page, letting the old drawing fade out
-  if (ptr || busy || !strokes.length) return;
-  const g = document.createElement('canvas'); g.width = cv.width; g.height = cv.height;
-  g.style.cssText = 'width:' + cv.style.width + ';height:' + cv.style.height + ';pointer-events:none;opacity:1;transition:opacity .9s ease';
-  g.getContext('2d').drawImage(cv, 0, 0); cv.parentNode.insertBefore(g, cv.nextSibling);
-  requestAnimationFrame(() => requestAnimationFrame(() => { g.style.opacity = '0'; }));
-  setTimeout(() => g.remove(), 1100);
-  strokes = []; redoStack = []; circleVer++; silenceAll(); dirty = true; syncUR();
-}
-const Shake = (() => {
-  let on = false, hits = [], last = 0, asked = false;
-  const onMotion = e => {
-    const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
-    const g = e.accelerationIncludingGravity ? 9.8 : 0;                // remove gravity so resting reads as ~0
-    const m = Math.abs(Math.hypot(a.x || 0, a.y || 0, a.z || 0) - g), now = performance.now();
-    if (m < 17 || now - last < 200) return;                           // a hard jolt, not a footstep
-    last = now; hits = hits.filter(t => now - t < 900); hits.push(now);
-    if (hits.length >= 3){                                            // three jolts in under a second = a shake
-      hits = [];
-      if (!$('pv').hidden || !$('bk').hidden) return;
-      shakeClear();
-    }
-  };
-  return {
-    start(){
-      if (on || !(window.matchMedia && matchMedia('(pointer:coarse)').matches) || typeof DeviceMotionEvent === 'undefined') return;
-      const go = () => { on = true; addEventListener('devicemotion', onMotion); };
-      if (typeof DeviceMotionEvent.requestPermission === 'function'){   // iPhone: needs a tap, then a one-time permission prompt
-        if (asked) return; asked = true;
-        DeviceMotionEvent.requestPermission().then(r => { if (r === 'granted') go(); }).catch(() => { asked = false; });
-      } else go();
-    }
-  };
-})();
-['pointerup', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => Shake.start(), true));
 (function(){                                    // if the phone still has not let sound start after a tap, say so once
   let told = false;
   document.addEventListener('pointerup', () => { setTimeout(() => { if (told || !soundOn || !AC || AC.state === 'running') return; told = true; tapMsg('tap again for sound', 3); }, 800); }, true);
@@ -1502,7 +1459,7 @@ const Tour = (() => {
     {mode: 'head', target: q('#scan'), lines: () => touch() ? ['play / pause'] : ['play / pause', 'space plays and stops']},
     {mode: 'head', target: q('#snd'), lines: () => ['mute / unmute']},
     {mode: 'head', target: q('#slwrap', '#bpmval'), lines: () => touch() ? ['speed in bpm'] : ['speed in bpm', 'drag or type a number']},
-    {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo'].concat(touch() ? ['shake to clear'] : [])},
+    {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo']},
     {mode: 'head', narrow: 1, target: q('#gridbtn'), lines: () => touch() ? ['grid'] : ['grid', 'key: g']},
     {mode: 'head', narrow: 1, target: q('#bkbtn'), lines: () => ['your sketchbook']},
     {mode: 'head', narrow: 1, target: q('#rec'), lines: () => ['screen record']},
