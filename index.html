@@ -1863,7 +1863,26 @@ function recMime(){
 function recFrame(){
   const r = recording; if (!r) return;
   r.ctx.fillStyle = 'rgb(' + PAPER.join(',') + ')'; r.ctx.fillRect(0, 0, r.w, r.h);
-  r.ctx.drawImage(cv, 0, 0, r.w, r.h); r.ctx.drawImage(ov, 0, 0, r.w, r.h);
+  r.ctx.drawImage(cv, 0, 0, r.w, r.h);
+  const k = r.w / W;
+  if (!$('grid').hidden){                                              // the grid, when it is switched on
+    r.ctx.fillStyle = 'rgba(47,47,52,.1)';
+    for (let i = 0; i < NOTES; i++) r.ctx.fillRect(0, Math.round(H * (1 - (i + 0.5) / NOTES)) * k, r.w, Math.max(1, k));
+    for (let j = 1; j < BEATS; j++) r.ctx.fillRect(Math.round(W * j / BEATS) * k, 0, Math.max(1, k), r.h);
+  }
+  r.ctx.drawImage(ov, 0, 0, r.w, r.h);
+  const tn = document.getElementById('scaletoast');                   // the scale name that fades over the page after a pick
+  if (tn && tn.textContent){
+    const op = parseFloat(getComputedStyle(tn).opacity);
+    if (op > 0.01){
+      r.ctx.globalAlpha = op; r.ctx.fillStyle = 'rgba(238,235,227,.62)'; r.ctx.fillRect(0, 0, r.w, r.h);
+      r.ctx.fillStyle = '#2f2f34'; r.ctx.font = '300 ' + (26 * k) + 'px ' + (getComputedStyle(tn).fontFamily || 'monospace');
+      r.ctx.textAlign = 'center'; r.ctx.textBaseline = 'middle'; if ('letterSpacing' in r.ctx) r.ctx.letterSpacing = (2.08 * k) + 'px';
+      r.ctx.fillText(tn.textContent, r.w / 2, r.h * 0.42);
+      if ('letterSpacing' in r.ctx) r.ctx.letterSpacing = '0px';
+      r.ctx.globalAlpha = 1; r.ctx.textAlign = 'start'; r.ctx.textBaseline = 'alphabetic';
+    }
+  }
   const sec = Math.floor((performance.now() - r.t0) / 1000);
   recTime.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
   if (sec >= 600) stopRecording();
