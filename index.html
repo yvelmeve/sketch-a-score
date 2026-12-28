@@ -256,7 +256,8 @@ body .corner{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area
 #tour .tb button:hover{text-decoration:underline}
 #tour .tb button:focus-visible{outline:2px dashed var(--char);outline-offset:3px}
 @media (pointer:coarse){#tour .tb button{min-height:44px;min-width:44px}#tour .tb .tskip{text-align:left}}
-#tourarrow{position:fixed;left:0;top:0;pointer-events:none;z-index:58;color:var(--char)}
+#tourarrow{position:fixed;left:0;top:0;pointer-events:none;z-index:58;color:var(--char);animation:tourFade 2s ease-in-out both}     /* the page greys over gently when the tour opens; later steps do not replay it */
+@keyframes tourFade{from{opacity:0}to{opacity:1}}
 #tourarrow .wash{fill:var(--paper);fill-opacity:.88;stroke:none}
 body:is(.tourdraw,[data-tour]) #stage{position:absolute}
 body:is(.tourdraw,[data-tour]) #stage canvas{pointer-events:none}
