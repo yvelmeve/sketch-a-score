@@ -1204,8 +1204,8 @@ const hintFor = () => hints[tool];
   const touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   const t = document.createElement('p'); t.id = 'tapstart'; t.textContent = touch ? 'tap to start' : 'click to start'; t.setAttribute('aria-hidden', 'true');
   document.body.appendChild(t);
-  const gone = () => { clearTimeout(tm); removeEventListener('pointerdown', gone, true); t.remove(); };     // 3 seconds, or the first tap
-  const tm = setTimeout(gone, 3000); addEventListener('pointerdown', gone, true);
+  const gone = e => { clearTimeout(tm); removeEventListener('pointerdown', gone, true); t.remove(); dispatchEvent(new CustomEvent('promptgone', {detail: {tapped: !!e}})); };     // 3 seconds, or the first tap
+  const tm = setTimeout(() => gone(), 3000); addEventListener('pointerdown', gone, true);
 })();
 let hintGone = true;
 function applyScale(def){
@@ -1450,7 +1450,7 @@ addEventListener('keydown', e => {
 
 /* ---------- first-visit tour: a few short steps, each pointing at what it explains ---------- */
 const Tour = (() => {
-  const KEY = 'sketch-a-score:tour';
+  const KEY = 'sketch-a-score:tour', TAP_BEAT = 600;
   const touch = () => !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
   const q = (...sels) => () => sels.map(x => document.querySelector(x)).filter(Boolean);
   const STEPS = [
@@ -1469,7 +1469,7 @@ const Tour = (() => {
     {mode: 'head', narrow: 1, target: q('#helpbtn'), lines: () => ['repeat this tour']}
   ];
   if (touch()){ const i = STEPS.findIndex(x => x.lines && String(x.lines()) === 'save'); if (i >= 0 && STEPS[i + 1] && String(STEPS[i + 1].lines()) === 'share this drawing'){ const t = STEPS[i]; STEPS[i] = STEPS[i + 1]; STEPS[i + 1] = t; } }     // share sits above save on phones
-  let card, arrow, tl, tn, next, skip, idx = 0, steps = [], open = false;
+  let card, arrow, tl, tn, next, skip, idx = 0, steps = [], open = false, beat = 0;
   const seen = () => { try { return !!localStorage.getItem(KEY); } catch (_) { return false; } };
   const rectOf = els => {
     let r = null;
@@ -1541,7 +1541,7 @@ const Tour = (() => {
     skip.addEventListener('click', end);
   }
   function start(focus){
-    build(); if (open) return;
+    clearTimeout(beat); build(); if (open) return;
     hintGone = true; $('hint').hidden = true; $('scalemenu').hidden = false;              // the how-to line becomes the scale menu, which the last step points at
     steps = STEPS.filter(s => (!s.target || rectOf(s.target())) && !(s.mode === 'big' && touch()));   // no gesture step on phones if (!steps.length) return;
     idx = 0; open = true;
@@ -1551,7 +1551,12 @@ const Tour = (() => {
   addEventListener('keydown', e => { if (open && e.key === 'Escape') end(); });
   addEventListener('resize', () => { if (open) requestAnimationFrame(place); });
   $('helpbtn').addEventListener('click', () => { if (open) end(); else start(true); });
-  if (!/^#d=/.test(location.hash)) setTimeout(() => start(false), 900);                 // the tour opens on every load, except when a shared sketch is being opened
+  if (!/^#d=/.test(location.hash)) addEventListener('promptgone', e => {                // the tour opens on every load, except when a shared sketch is being opened
+    if (steps.length) return;                                                            // already opened from the help button
+    if (!e.detail.tapped){ start(false); return; }                                       // 'tap to start' has been shown in full
+    const up = () => { removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); beat = setTimeout(() => start(false), TAP_BEAT); };
+    addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);   // tapped early: a beat after the finger lifts, never mid-stroke
+  }, {once: true});
   return {start, end};
 })();
 
