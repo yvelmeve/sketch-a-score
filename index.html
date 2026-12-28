@@ -1486,7 +1486,7 @@ const Tour = (() => {
   ];
   if (touch()){ const i = STEPS.findIndex(x => x.lines && String(x.lines()) === 'save'); if (i >= 0 && STEPS[i + 1] && String(STEPS[i + 1].lines()) === 'share this drawing'){ const t = STEPS[i]; STEPS[i] = STEPS[i + 1]; STEPS[i + 1] = t; } }     // share sits above save on phones
   const TOOLS = ['draw', 'circle', 'rake', 'flower', 'star'], TOOL_MS = 2800;
-  const toolLine = t => ({draw: (touch() ? 'tap' : 'click') + ' for a dot, drag for a line', circle: 'hold to grow a circle', rake: 'drag for lines side by side', flower: 'hold to let it bloom', star: 'hold to let it grow'})[t];
+  const toolLine = t => t === 'draw' ? (touch() ? 'tap' : 'click') + ' for a dot, drag for a line' : t === 'rake' ? 'drag for lines side by side' : touch() ? 'hold to grow' : 'click and hold to grow';
   let walk = null, walkT = 0, walking = false;         // the quick look at each tool: {cur, left, home}
   let card, arrow, torn, tl, tn, next, skip, idx = 0, steps = [], open = false, beat = 0;
   const seen = () => { try { return !!localStorage.getItem(KEY); } catch (_) { return false; } };
