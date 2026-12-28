@@ -1504,18 +1504,57 @@ const Tour = (() => {
     const a = wing(0.5), b = wing(-0.5);
     return 'M' + f1(s0.x) + ' ' + f1(s0.y) + ' L' + f1(e0.x) + ' ' + f1(e0.y) + ' M' + f1(a.x) + ' ' + f1(a.y) + ' L' + f1(e0.x) + ' ' + f1(e0.y) + ' L' + f1(b.x) + ' ' + f1(b.y);
   }
-  function toolArrow(kind, S, E, j){                 // one plain line and a small head for every tool; only the path it takes differs
-    const w = E.x - S.x, h = E.y - S.y, N = 60, pts = [], a = Math.random() * 6.3, ease = t => t * t * (3 - 2 * t);
-    const at = {
-      draw: t => [w * Math.sin(t * Math.PI / 2), h * (1 - Math.cos(t * Math.PI / 2))],                                                     // sweeps out, then drops
-      circle: t => { const k = Math.max(0, Math.min(1, (t - 0.24) / 0.5)), u = t < 0.24 ? t / 0.24 * 0.36 : t < 0.74 ? 0.36 + k * 0.14 : 0.5 + (t - 0.74) / 0.26 * 0.5; return [w * ease(u) + 8 * (1 - Math.cos(k * 2 * Math.PI)), h * u + Math.sign(h) * 8 * Math.sin(k * 2 * Math.PI)]; },     // one loop on the way
-      rake: t => [w * t, h * t],                                                                                                            // straight down
-      flower: t => [w * ease(t) + 11 * Math.sin(t * 2 * Math.PI), h * t],                                                                    // an S
-      star: t => [w * Math.sin(t * Math.PI / 2) + 15 * Math.sin(t * Math.PI), h * Math.pow(t, 1.35)]                                        // swings wide and hooks back
-    }[kind];
-    for (let i = 0; i <= N; i++){ const t = i / N, [x, y] = at(t), o = kind === 'rake' ? 0 : j * Math.sin(t * 5 + a) * Math.sin(t * Math.PI); pts.push({x: S.x + x + o, y: S.y + y + o * 0.5}); }
-    const e = pts[N], b = pts[N - 6], q = Math.atan2(e.y - b.y, e.x - b.x), wing = d => f1(e.x - Math.cos(q + d) * 8) + ' ' + f1(e.y - Math.sin(q + d) * 8);
-    return '<path d="M' + pts.map(p => f1(p.x) + ' ' + f1(p.y)).join('L') + ' M' + wing(0.55) + 'L' + f1(e.x) + ' ' + f1(e.y) + 'L' + wing(-0.55) + '"/>';
+  // the 'pick a tool' arrows: pencil lines traced from a hand drawing, each nodding to its tool.
+  // [top x, tip x] then points, in thirds of a pixel, from y 494 (top) to y 754 (tip); toolArrow fits them to the page
+  const TRACE = {
+    draw: [[394, 212], [387,486],[384,501],[364,509],[328,509],[298,512],[270,528],[251,552],[247,590],[241,626],[224,658],[213,700],[212,754]],
+    circle: [[489, 400], [489,494],[486,530],[474,566],[457,600],[442,620],[422,623],[408,608],[407,590],[419,577],[441,574],[455,588],[456,608],[443,640],[420,678],[406,714],[401,754]],
+    star: [[777, 959], [777,494],[829,499],[871,519],[907,546],[914,539],[911,516],[919,537],[934,548],[964,540],[944,557],[941,573],[974,586],[951,590],[946,606],[950,650],[956,700],[959,754]]
+  };
+  const STAR_TIPS = [5, 8, 11], DRAW_DOTS = [[305, 511], [342, 508.5], [246, 593]];      // where the star line turns sharply; where the draw line breaks into dots
+  function toolArrow(kind, S, E, j){                 // j loosens the second boil frame
+    const rnd = Math.random, w = E.x - S.x, h = E.y - S.y, pa = rnd() * 6.3, pb = rnd() * 6.3, f = v => v.toFixed(2);
+    const wob = (Q, amp, ph) => { let d = 0; return Q.map((p, i) => {                      // a slow hand wobble; each point also gets its distance along the line
+      if (i) d += Math.hypot(p[0] - Q[i - 1][0], p[1] - Q[i - 1][1]); const a = i === Q.length - 1 ? 0 : amp;
+      return [p[0] + a * (Math.sin(d / 7.3 + ph) * 0.6 + Math.sin(d / 3.1 + ph * 2) * 0.3), p[1] + a * (Math.sin(d / 8.9 + ph * 1.7) * 0.6 + Math.sin(d / 3.7 + ph) * 0.3), d]; }); };
+    const ink = (Q, base, op) => { let o = '';                                             // uneven pressure: short runs of slightly different width
+      for (let i = 0; i < Q.length - 1; i += 3) o += '<path d="M' + Q.slice(i, i + 4).map(p => f(p[0]) + ' ' + f(p[1])).join('L') + '" stroke-width="' + f(base * (1 + 0.16 * Math.sin(Q[i][2] / 11 + pb) + 0.08 * Math.sin(Q[i][2] / 4.3 + pa))) + '"/>';
+      return op ? '<g opacity="' + op + '">' + o + '</g>' : o; };
+    const twice = (Q, lw, loose) => ink(wob(Q, loose ? 0.6 : 0.4, pa), lw) + ink(wob(Q, loose ? 1.5 : 0.9, pb + 2), lw * 0.45, 0.5);     // the line, and a fainter second pass
+    const bez = (a, b, c, d) => Array.from({length: 27}, (_, i) => { const t = i / 26, m = 1 - t; return [0, 1].map(k => m * m * m * a[k] + 3 * m * m * t * b[k] + 3 * m * t * t * c[k] + t * t * t * d[k]); });
+    let o = '', from;                                                                      // from: a point just before the tip, to aim the head
+    if (kind === 'rake'){                              // three tines, the outer two broken, the middle one carrying on as the arrow
+      const tine = (x, a, b, bow) => Array.from({length: 27}, (_, i) => [x + Math.sin(i / 26 * Math.PI) * bow, S.y + h * (a + (b - a) * i / 26)]);
+      o = twice(tine(E.x, 0, 1, 0.5), 2.1, 1);
+      [[-1, -0.02, 0.3], [-1, 0.37, 0.82], [1, 0.05, 0.62], [1, 0.69, 0.78]].forEach(([k, a, b]) => { o += twice(tine(E.x + k * 4.6 + (rnd() - 0.5) * j, a, b, k * 0.35), 1.7); });
+      from = [E.x, E.y - 9];
+    } else if (kind === 'flower'){                     // the tool's six-petal flower, low on the line and only partly drawn
+      const v = 0.62, cx = S.x + w * v * v * (3 - 2 * v), cy = S.y + h * v, Ro = 11.9, Ri = 3.9, LEN = [1, 1.1, 1.02, 1.03, 1.04, 1.08];
+      const dir = a => { const t = (a - 14) * Math.PI / 180 - Math.PI / 2; return [Math.cos(t), Math.sin(t)]; };
+      const at = a => { const u = dir(a), r = Ri + (Ro * LEN[Math.floor(a / 60 + 1e-6) % 6] - Ri) * Math.pow((1 - Math.cos(a * Math.PI / 30)) / 2, 0.8); return [cx + u[0] * r, cy + u[1] * r]; };
+      const arc = (a, b) => { const n = Math.ceil(Math.abs(b - a) / 2.5); return Array.from({length: n + 1}, (_, i) => at(a + (b - a) * i / n)); };
+      const T = at(360), B = at(180), ut = dir(360), ub = dir(180), a0 = Math.min(11, (cy - S.y) * 0.4), a1 = Math.min(15, (E.y - cy) * 0.35);
+      const stem = bez([S.x, S.y], [S.x - 0.5, S.y + (cy - S.y) * 0.3], [T[0] + ut[0] * a0 - 2, T[1] + ut[1] * a0], T), out = bez(B, [B[0] + ub[0] * a1 + 2, B[1] + ub[1] * a1], [E.x, E.y - (E.y - cy) * 0.35], [E.x, E.y]);
+      o = twice(stem.concat(arc(360, 246)), 2) + twice(arc(13, 50), 1.8) + twice(arc(78, 113), 1.8) + twice(arc(128, 180).concat(out), 2);
+      from = out[17];
+    } else {
+      const [[sx, ex], ...raw] = TRACE[kind], fit = ([x, y]) => { const v = (y - 494) / 260; return [S.x + w * v + (x - sx - (ex - sx) * v) / 3, S.y + h * v]; };
+      const P = raw.map((p, i) => { const q = fit(p); return i === raw.length - 1 ? [E.x, E.y] : [q[0] + (rnd() - 0.5) * j * 1.3, q[1] + (rnd() - 0.5) * j * 1.1]; }), pts = [], n = P.length - 1;
+      const tan = (i, d) => { if (kind === 'star' && STAR_TIPS.includes(i)) return [0, 0];
+        const a = P[Math.max(0, i - 1)], b = P[Math.min(n, i + 1)], m = [(b[0] - a[0]) * 0.42, (b[1] - a[1]) * 0.42], q = Math.min(1, d * 1.1 / (Math.hypot(m[0], m[1]) || 1)); return [m[0] * q, m[1] * q]; };
+      for (let i = 0; i < n; i++){ const p = P[i], q = P[i + 1], d = Math.hypot(q[0] - p[0], q[1] - p[1]), a = tan(i, d), b = tan(i + 1, d);
+        for (let k = 0; k < 9; k++){ const t = k / 9, t2 = t * t, t3 = t2 * t; pts.push([0, 1].map(c => (2 * t3 - 3 * t2 + 1) * p[c] + (t3 - 2 * t2 + t) * a[c] + (3 * t2 - 2 * t3) * q[c] + (t3 - t2) * b[c])); } }
+      pts.push([E.x, E.y]); from = pts[pts.length - 12];
+      if (kind === 'draw'){                            // the line breaks for a few loose dots
+        const A = wob(pts, 0.6, pa), B = wob(pts, 1.5, pb + 2);
+        const dots = DRAW_DOTS.map(p => { const q = fit(p); return A.reduce((m, c) => Math.hypot(c[0] - q[0], c[1] - q[1]) < Math.hypot(m[0] - q[0], m[1] - q[1]) ? c : m); });
+        const runs = Q => { const r = [[]]; Q.forEach(p => { if (dots.some(c => Math.abs(p[2] - c[2]) < 4.5)){ if (r[r.length - 1].length) r.push([]); } else r[r.length - 1].push(p); }); return r.filter(x => x.length > 1); };
+        o = runs(A).map(x => ink(x, 2.3)).join('') + runs(B).map(x => ink(x, 1.1, 0.5)).join('') + dots.map(c => '<path d="M' + f(c[0]) + ' ' + f(c[1]) + 'l.3 .25" stroke-width="2.9"/>').join('');
+      } else o = twice(pts, 2.3, 1);
+    }
+    const q = Math.atan2(E.y - from[1], E.x - from[0]) * 0.5 + Math.PI / 4;                // the head leans only half as far as the line does
+    const wing = (d, L, bow) => { const x = E.x - Math.cos(q + d) * L, y = E.y - Math.sin(q + d) * L; return Array.from({length: 7}, (_, i) => { const t = i / 6, b = Math.sin(t * Math.PI) * bow; return [x + (E.x - x) * t + b, y + (E.y - y) * t + b * 0.4, i * 1.5]; }); };
+    return o + ink(wing(0.52 + rnd() * 0.12, 8.5 + rnd() * 1.2, 0.5), 2.3) + ink(wing(-0.5 - rnd() * 0.14, 8.5 + rnd() * 1.8, -0.5).reverse(), 2.2);
   }
   function tear(w, h){                                // a sheet with finely ripped edges; its shadow falls down and left, as if lit from the top right
     const P = [];
@@ -1558,7 +1597,7 @@ const Tour = (() => {
     const wash = R => (R ? '<defs><filter id="tourblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><mask id="tourmask" maskUnits="userSpaceOnUse" x="0" y="0" width="' + vw + '" height="' + vh + '"><rect width="' + vw + '" height="' + vh + '" fill="#fff"/><rect x="' + f1(R.left - 3) + '" y="' + f1(R.top - 3) + '" width="' + f1(R.right - R.left + 6) + '" height="' + f1(R.bottom - R.top + 6) + '" fill="#000" filter="url(#tourblur)"/></mask></defs>' : '')
       + '<rect class="wash" width="' + vw + '" height="' + vh + '"' + (R ? ' mask="url(#tourmask)"' : '') + '/><rect class="grey" width="' + vw + '" height="' + vh + '"/>';   // the page fades to the sketchbook's grey (same two layers as #bk and .bkbox); what is being explained stays dark on it
     if (!T){ arrow.innerHTML = wash(null); put((vw - cw) / 2, Math.max(12, (vh - ch) / 2 - 24)); return; }
-    const END = 8, GAP = s.narrow ? 40 : s.tools ? 92 : 60, tcx = (T.left + T.right) / 2, tcy = (T.top + T.bottom) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    const END = 8, GAP = s.narrow ? 40 : s.tools ? 106 : 60, tcx = (T.left + T.right) / 2, tcy = (T.top + T.bottom) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
     let dir;
     if (s.dir === 'right' && T.right + GAP + cw <= vw - 8) dir = 'right';          // beside the menu, so its dropdown stays clear
     else if (s.narrow && T.left > vw * 0.66 && T.left - GAP - cw >= 8) dir = 'left';
@@ -1575,7 +1614,8 @@ const Tour = (() => {
     put(l, t);
     if (s.tools && (dir === 'above' || dir === 'below')){
       const each = j => TOOLS.map((k, i) => { const b = $('t-' + k).getBoundingClientRect(); return toolArrow(k, {x: l + 20 + (cw - 40) * i / (TOOLS.length - 1), y: S.y + (dir === 'above' ? 4 : -4)}, {x: (b.left + b.right) / 2, y: E.y}, j); }).join('');
-      arrow.innerHTML = wash(T) + '<g class="f1">' + each(0) + '</g><g class="f2">' + each(0.9) + '</g>'; return;
+      const grain = '<defs><filter id="tourpencil" filterUnits="userSpaceOnUse" x="' + f1(Math.min(l, T.left) - 20) + '" y="' + f1(Math.min(S.y, E.y) - 16) + '" width="' + f1(Math.max(l + cw, T.right) - Math.min(l, T.left) + 40) + '" height="' + f1(Math.abs(E.y - S.y) + 32) + '"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" result="d"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 4.1" result="g"/><feComposite in="d" in2="g" operator="in"/></filter></defs>';      // rough edges and paper grain
+      arrow.innerHTML = grain + wash(T) + '<g class="f1"><g filter="url(#tourpencil)">' + each(0.6) + '</g></g><g class="f2"><g filter="url(#tourpencil)">' + each(0.9) + '</g></g>'; return;
     }
     arrow.innerHTML = wash(T) + '<g class="f1"><path d="' + arrowPath(S, E, 0) + '"/></g><g class="f2"><path d="' + arrowPath(S, E, 1.6) + '"/></g>';
   }
