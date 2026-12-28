@@ -47,7 +47,9 @@ body{font-family:var(--font-ui)}
 .mark h1{margin:0;font-weight:400;font-size:13px;letter-spacing:.1em;text-transform:lowercase}
 .mark p{margin:0;font-size:12px;line-height:1.5;font-weight:300;color:var(--char-soft)}
 .mark p+p{font-style:italic}
-#tapstart{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:3;text-align:center;pointer-events:none;font-size:14px;font-weight:300;letter-spacing:.12em;color:var(--char-soft);animation:tapIn 3s ease both}
+#tapstart{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:3;text-align:center;pointer-events:none;font-size:14px;font-weight:300;letter-spacing:.12em;color:var(--char-soft);animation:tourFade .3s ease both}
+#tapstart.off{animation:promptOff 1.2s ease both}
+@keyframes promptOff{from{opacity:1}to{opacity:0}}
 @keyframes tapIn{0%{opacity:0}8%{opacity:1}90%{opacity:1}100%{opacity:0}}
 #scalemenu{position:relative;display:flex;align-items:baseline;gap:6px;pointer-events:auto;font-size:12px;font-weight:300;animation:menuIn .5s ease both}
 #scalemenu[hidden]{display:none}
@@ -256,7 +258,9 @@ body .corner{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area
 #tour .tb button:hover{text-decoration:underline}
 #tour .tb button:focus-visible{outline:2px dashed var(--char);outline-offset:3px}
 @media (pointer:coarse){#tour .tb button{min-height:44px;min-width:44px}#tour .tb .tskip{text-align:left}}
-#tourarrow{position:fixed;left:0;top:0;pointer-events:none;z-index:58;color:var(--char);animation:tourFade 2s ease-in-out both}     /* the page greys over gently when the tour opens; later steps do not replay it */
+#tourarrow{position:fixed;left:0;top:0;pointer-events:none;z-index:58;color:var(--char);animation:tourFade 1.2s ease both}     /* everything in the tour's opening fades on at the pace the default drawing fades off; later steps do not replay it */
+#tour.opening{animation:tourFade 1.2s ease both}
+#tour.opening .tl span{animation:none;opacity:1}
 @keyframes tourFade{from{opacity:0}to{opacity:1}}
 #tourarrow .wash{fill:var(--paper);fill-opacity:.88;stroke:none}
 body:is(.tourdraw,[data-tour]) #stage{position:absolute}
@@ -1228,8 +1232,13 @@ const hintFor = () => hints[tool];
   const touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   const t = document.createElement('p'); t.id = 'tapstart'; t.textContent = touch ? 'tap to start' : 'click to start'; t.setAttribute('aria-hidden', 'true');
   document.body.appendChild(t);
-  const gone = e => { clearTimeout(tm); removeEventListener('pointerdown', gone, true); t.remove(); dispatchEvent(new CustomEvent('promptgone', {detail: {tapped: !!e}})); };     // 3 seconds, or the first tap
-  const tm = setTimeout(() => gone(), 3000); addEventListener('pointerdown', gone, true);
+  const gone = e => {                             // it stays until the first tap, click or key, then fades off as the default drawing does
+    if (e.type === 'keydown' && /^(Tab|Escape|Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) return;
+    removeEventListener('pointerdown', gone, true); removeEventListener('keydown', gone, true);
+    void t.offsetWidth; t.classList.add('off'); setTimeout(() => t.remove(), 1200);
+    dispatchEvent(new CustomEvent('promptgone', {detail: {target: e.target}}));
+  };
+  addEventListener('pointerdown', gone, true); addEventListener('keydown', gone, true);
 })();
 let hintGone = true;
 function applyScale(def){
@@ -1475,7 +1484,7 @@ addEventListener('keydown', e => {
 
 /* ---------- first-visit tour: a few short steps, each pointing at what it explains ---------- */
 const Tour = (() => {
-  const KEY = 'sketch-a-score:tour', TAP_BEAT = 600;
+  const KEY = 'sketch-a-score:tour', OPEN_MS = 1200;
   const touch = () => !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
   const q = (...sels) => () => sels.map(x => document.querySelector(x)).filter(Boolean);
   const STEPS = [
@@ -1496,7 +1505,7 @@ const Tour = (() => {
   const TOOLS = ['draw', 'circle', 'rake', 'flower', 'star'], TOOL_MS = 2800;
   const toolLine = t => t === 'draw' ? (touch() ? 'tap' : 'click') + ' for a dot, drag for a line' : t === 'rake' ? 'drag for lines side by side' : touch() ? 'hold to grow' : 'click and hold to grow';
   let walk = null, walkT = 0, walking = false;         // the quick look at each tool: {cur, left, home}
-  let card, arrow, torn, tl, tn, next, skip, idx = 0, steps = [], open = false, beat = 0;
+  let card, arrow, torn, tl, tn, next, skip, idx = 0, steps = [], open = false, opened = 0;
   const seen = () => { try { return !!localStorage.getItem(KEY); } catch (_) { return false; } };
   const rectOf = els => {
     let r = null;
@@ -1649,7 +1658,8 @@ const Tour = (() => {
     tn.textContent = '';
     const last = idx === steps.length - 1;
     next.textContent = last ? 'done' : 'next'; skip.style.visibility = last ? 'hidden' : '';
-    card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+    const opening = performance.now() - opened < OPEN_MS; card.classList.toggle('opening', opening);
+    card.classList.remove('in'); if (!opening){ void card.offsetWidth; card.classList.add('in'); }      // the first card fades on, later ones pop
     card.classList.toggle('narrow', !!s.narrow);                                            // side-menu steps get a slim card
     if (s.on) document.body.dataset.tour = s.on; else delete document.body.dataset.tour;      // the css lifts this step's own feature above the grey page
     document.body.classList.remove('tourused');
@@ -1679,11 +1689,11 @@ const Tour = (() => {
     ['pointerup', 'pointercancel'].forEach(t => stage.addEventListener(t, () => { if (open) armWalk(); }));
   }
   function start(focus){
-    clearTimeout(beat); build(); if (open) return;
+    build(); if (open) return;
     hintGone = true; $('hint').hidden = true; $('scalemenu').hidden = false;              // the how-to line becomes the scale menu, which the last step points at
     steps = STEPS.filter(s => (!s.target || rectOf(s.target())) && !(s.mode === 'big' && touch()));   // no gesture step on phones if (!steps.length) return;
     idx = 0; walk = null; open = true;
-    const t = $('tapstart'); if (t) t.remove();                                           // the tour replaces the quick 'tap to start' prompt
+    opened = performance.now(); card.style.pointerEvents = 'none'; setTimeout(() => { card.style.pointerEvents = ''; }, 700);      // a quick second tap still draws, rather than pressing a card that is barely there
     document.body.append($('rnote'));                                                      // short messages sit under the card until the tour ends
     render(); if (focus) next.focus();
   }
@@ -1692,10 +1702,8 @@ const Tour = (() => {
   if (document.fonts) Promise.all(['800 28px Rokkitt', '400 15px "Courier Prime"', '700 15px "Courier Prime"'].map(f => document.fonts.load(f))).then(place, () => {});     // fetched early, and the card is refitted if they land while it is open
   $('helpbtn').addEventListener('click', () => { if (open) end(); else start(true); });
   if (!/^#d=/.test(location.hash)) addEventListener('promptgone', e => {                // the tour opens on every load, except when a shared sketch is being opened
-    if (steps.length) return;                                                            // already opened from the help button
-    if (!e.detail.tapped){ start(false); return; }                                       // 'tap to start' has been shown in full
-    const up = () => { removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); beat = setTimeout(() => start(false), TAP_BEAT); };
-    addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);   // tapped early: a beat after the finger lifts, never mid-stroke
+    if (steps.length || (e.detail.target.closest && e.detail.target.closest('#helpbtn'))) return;      // the help button opens it by itself
+    start(false);
   }, {once: true});
   return {start, end};
 })();
