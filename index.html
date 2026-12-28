@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;1,300&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&amp;family=DM+Mono:ital,wght@0,300;0,400;1,300&amp;family=Rokkitt:wght@800&amp;display=swap" rel="stylesheet">
 <style>
 :root{
   /* Layout: one full-bleed sheet of paper; title top-left, tool strip bottom-centre. Single light world by choice. */
@@ -232,21 +232,37 @@ body .corner{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area
 #snd svg,#gridbtn svg,#save svg,#share svg{display:block}
 .corner .row{display:flex;flex-direction:column;align-items:flex-end;gap:0}
 #helpbtn svg{display:block}
-#tour{position:fixed;z-index:60;box-sizing:border-box;width:min(268px,calc(100vw - 24px));padding:14px 16px 8px;background:var(--paper);border-radius:3px;color:var(--char);font-size:12.5px;letter-spacing:.03em;line-height:1.6}
+#tour{position:fixed;z-index:60;box-sizing:border-box;width:max-content;min-width:168px;max-width:min(320px,calc(100vw - 24px));padding:18px 18px 14px 20px;color:var(--char);font-family:'Courier Prime','Courier New',monospace;font-weight:700;font-size:15px;letter-spacing:0;line-height:1.35}
+#tour.narrow{width:152px;min-width:0;padding:15px 13px 12px 15px}
+#tour .torn{position:absolute;left:0;top:0;z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(-3px 4px 2px rgba(47,47,52,.12))}
+#tour .torn .sheet{fill:var(--paper)}
 #tour[hidden]{display:none}
-#tour.in{animation:menuIn .35s ease both}
-#tour .tl span{display:block;opacity:0;animation:tourIn .5s ease forwards}
-#tour .tl .big{font-size:17px;line-height:1.7}
-#tour .tl .main{font-size:14px;margin-bottom:2px}
-#tour .tl .sub{font-weight:300;color:var(--char-soft)}
+#tour.in{animation:tourPop .4s cubic-bezier(.3,1.5,.5,1) both}
+#tour .tl span{display:block;opacity:0;animation:tourIn .35s ease forwards}
+#tour .tl .big{font:800 28px/1.2 Rokkitt,Rockwell,serif}
+#tour .tl .main{font:800 28px/1.05 Rokkitt,Rockwell,serif;margin-bottom:4px}
+#tour .tl .sub{font-weight:400;line-height:1.3}
+#tour.narrow .tl .main{font-size:23px}
 @keyframes tourIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-#tour .tb{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
-#tour .tn{font-size:11px;font-weight:300;color:var(--char-faint)}
-#tour .tb button{background:none;border:0;margin:0;padding:6px 0;font:inherit;letter-spacing:inherit;color:var(--char);cursor:pointer}
-#tour .tb .tskip{color:var(--char-soft);font-weight:300}
+@keyframes tourPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+#tour .tb{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:12px}
+#tour .tn:empty{display:none}
+#tour .tb button{flex:none;background:none;border:0;margin:0;padding:8px 0;font:inherit;letter-spacing:inherit;color:var(--char);cursor:pointer}
+#tour.narrow .tb{gap:8px}
+#tour.narrow .tb .tnext{padding:8px 14px}
+#tour .tb .tskip{opacity:.8}
+#tour .tb .tnext{position:relative;z-index:0;padding:8px 16px}
+#tour .tb .tnext::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(47,47,52,.08);clip-path:polygon(0 5%,38% 0,100% 3%,98% 52%,100% 97%,55% 100%,2% 96%,1% 45%)}
 #tour .tb button:hover{text-decoration:underline}
-#tour .tb button:focus-visible{outline:1px dashed var(--char);outline-offset:3px}
-#tourarrow{position:fixed;left:0;top:0;pointer-events:none;z-index:59;color:var(--char-soft)}
+#tour .tb button:focus-visible{outline:2px dashed var(--char);outline-offset:3px}
+@media (pointer:coarse){#tour .tb button{min-height:44px;min-width:44px}#tour .tb .tskip{text-align:left}}
+#tourarrow{position:fixed;left:0;top:0;pointer-events:none;z-index:58;color:var(--char)}
+#tourarrow .wash{fill:var(--paper);fill-opacity:.88;stroke:none}
+body.tourdraw #stage{position:absolute}
+body.tourdraw #stage canvas{pointer-events:none}
+body.tourdraw :is(#c,#o){z-index:59}
+#tourarrow .grey{fill:var(--char);fill-opacity:.05;stroke:none}
+#tourarrow mask *{stroke:none}
 #tourarrow .f1,#tourarrow .f2{transform:none}
 @media (prefers-reduced-motion:reduce){#tour .tl span{animation:none;opacity:1}#tour.in{animation:none}}
 .hd .dot{display:none}
@@ -1380,6 +1396,7 @@ function setTool(t){
   tool = t;
   document.querySelectorAll('.tool').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
   if (!hintGone) $('hint').textContent = hintFor();
+  dispatchEvent(new CustomEvent('toolpicked', {detail: t}));
 }
 document.querySelectorAll('.tool').forEach(b => b.addEventListener('click', () => { initAudio(); resumeAudio(); setTool(b.dataset.tool); }));
 const SAVE_KEY = 'sketch-a-score:v1';               // old autosave key, cleared on load: a reload always brings back the default drawing
@@ -1455,7 +1472,7 @@ const Tour = (() => {
   const q = (...sels) => () => sels.map(x => document.querySelector(x)).filter(Boolean);
   const STEPS = [
     {mode: 'big', lines: () => touch() ? ['tap for a dot', 'drag for a line', 'circle tool for circles'] : ['click for a dot', 'drag for a line', 'shift + hold for a circle']},
-    {mode: 'head', target: q('.bar .grp'), lines: () => touch() ? ['pick a tool'] : ['pick a tool', 'keys: 1 · 2 · 3 · 4 · 5']},
+    {mode: 'head', tools: 1, target: q('.bar .grp'), lines: () => touch() ? ['pick a tool'] : ['pick a tool', 'keys: 1 · 2 · 3 · 4 · 5']},
     {mode: 'head', target: q('#scan'), lines: () => touch() ? ['play / pause'] : ['play / pause', 'space plays and stops']},
     {mode: 'head', target: q('#snd'), lines: () => ['mute / unmute']},
     {mode: 'head', target: q('#slwrap', '#bpmval'), lines: () => touch() ? ['speed in bpm'] : ['speed in bpm', 'drag or type a number']},
@@ -1469,7 +1486,10 @@ const Tour = (() => {
     {mode: 'head', narrow: 1, target: q('#helpbtn'), lines: () => ['repeat this tour']}
   ];
   if (touch()){ const i = STEPS.findIndex(x => x.lines && String(x.lines()) === 'save'); if (i >= 0 && STEPS[i + 1] && String(STEPS[i + 1].lines()) === 'share this drawing'){ const t = STEPS[i]; STEPS[i] = STEPS[i + 1]; STEPS[i + 1] = t; } }     // share sits above save on phones
-  let card, arrow, tl, tn, next, skip, idx = 0, steps = [], open = false, beat = 0;
+  const TOOLS = ['draw', 'circle', 'rake', 'flower', 'star'], TOOL_MS = 2800;
+  const toolLine = t => t === 'draw' ? (touch() ? 'tap' : 'click') + ' for a dot, drag for a line' : t === 'rake' ? 'drag for lines side by side' : touch() ? 'hold to grow' : 'click and hold to grow';
+  let walk = null, walkT = 0, walking = false;         // the quick look at each tool: {cur, left, home}
+  let card, arrow, torn, tl, tn, next, skip, idx = 0, steps = [], open = false, beat = 0;
   const seen = () => { try { return !!localStorage.getItem(KEY); } catch (_) { return false; } };
   const rectOf = els => {
     let r = null;
@@ -1478,55 +1498,145 @@ const Tour = (() => {
     return r;
   };
   const f1 = n => Math.round(n * 10) / 10;
-  function arrowPath(S, E, bend, j){                 // a loose hand-drawn curve with a two-stroke head; j roughens the second boil frame
-    const r = () => (Math.random() - 0.5) * 2 * j, dx = E.x - S.x, dy = E.y - S.y, len = Math.hypot(dx, dy) || 1, k = Math.min(22, len * 0.35) * bend;
-    const C = {x: (S.x + E.x) / 2 - dy / len * k + r(), y: (S.y + E.y) / 2 + dx / len * k + r()}, s0 = {x: S.x + r(), y: S.y + r()}, e0 = {x: E.x + r(), y: E.y + r()};
-    const tx = e0.x - C.x, ty = e0.y - C.y, tlen = Math.hypot(tx, ty) || 1, ux = tx / tlen, uy = ty / tlen;
+  function arrowPath(S, E, j){                       // a straight hand-drawn line with a two-stroke head; j roughens the second boil frame
+    const r = () => (Math.random() - 0.5) * 2 * j, s0 = {x: S.x + r(), y: S.y + r()}, e0 = {x: E.x + r(), y: E.y + r()};
+    const tx = e0.x - s0.x, ty = e0.y - s0.y, tlen = Math.hypot(tx, ty) || 1, ux = tx / tlen, uy = ty / tlen;
     const wing = a => { const c = Math.cos(a), s = Math.sin(a); return {x: e0.x - (ux * c - uy * s) * 10, y: e0.y - (ux * s + uy * c) * 10}; };
     const a = wing(0.5), b = wing(-0.5);
-    return 'M' + f1(s0.x) + ' ' + f1(s0.y) + ' Q' + f1(C.x) + ' ' + f1(C.y) + ' ' + f1(e0.x) + ' ' + f1(e0.y) + ' M' + f1(a.x) + ' ' + f1(a.y) + ' L' + f1(e0.x) + ' ' + f1(e0.y) + ' L' + f1(b.x) + ' ' + f1(b.y);
+    return 'M' + f1(s0.x) + ' ' + f1(s0.y) + ' L' + f1(e0.x) + ' ' + f1(e0.y) + ' M' + f1(a.x) + ' ' + f1(a.y) + ' L' + f1(e0.x) + ' ' + f1(e0.y) + ' L' + f1(b.x) + ' ' + f1(b.y);
+  }
+  // the 'pick a tool' arrows: pencil lines traced from a hand drawing, each nodding to its tool.
+  // [top x, tip x] then points, in thirds of a pixel, from y 494 (top) to y 754 (tip); toolArrow fits them to the page
+  const TRACE = {
+    draw: [[394, 212], [387,486],[384,501],[364,509],[328,509],[298,512],[270,528],[251,552],[247,590],[241,626],[224,658],[213,700],[212,754]],
+    circle: [[489, 400], [489,494],[486,530],[474,566],[457,600],[442,620],[422,623],[408,608],[407,590],[419,577],[441,574],[455,588],[456,608],[443,640],[420,678],[406,714],[401,754]],
+    star: [[777, 959], [777,494],[829,499],[871,519],[907,546],[914,539],[911,516],[919,537],[934,548],[964,540],[944,557],[941,573],[974,586],[951,590],[946,606],[950,650],[956,700],[959,754]]
+  };
+  const STAR_TIPS = [5, 8, 11], DRAW_DOTS = [[305, 511], [342, 508.5], [246, 593]];      // where the star line turns sharply; where the draw line breaks into dots
+  function toolArrow(kind, S, E, j){                 // j loosens the second boil frame
+    const rnd = Math.random, w = E.x - S.x, h = E.y - S.y, pa = rnd() * 6.3, pb = rnd() * 6.3, f = v => v.toFixed(2);
+    const wob = (Q, amp, ph) => { let d = 0; return Q.map((p, i) => {                      // a slow hand wobble; each point also gets its distance along the line
+      if (i) d += Math.hypot(p[0] - Q[i - 1][0], p[1] - Q[i - 1][1]); const a = i === Q.length - 1 ? 0 : amp;
+      return [p[0] + a * (Math.sin(d / 7.3 + ph) * 0.6 + Math.sin(d / 3.1 + ph * 2) * 0.3), p[1] + a * (Math.sin(d / 8.9 + ph * 1.7) * 0.6 + Math.sin(d / 3.7 + ph) * 0.3), d]; }); };
+    const ink = (Q, base, op) => { let o = '';                                             // uneven pressure: short runs of slightly different width
+      for (let i = 0; i < Q.length - 1; i += 3) o += '<path d="M' + Q.slice(i, i + 4).map(p => f(p[0]) + ' ' + f(p[1])).join('L') + '" stroke-width="' + f(base * (1 + 0.16 * Math.sin(Q[i][2] / 11 + pb) + 0.08 * Math.sin(Q[i][2] / 4.3 + pa))) + '"/>';
+      return op ? '<g opacity="' + op + '">' + o + '</g>' : o; };
+    const twice = (Q, lw, loose) => ink(wob(Q, loose ? 0.6 : 0.4, pa), lw) + ink(wob(Q, loose ? 1.5 : 0.9, pb + 2), lw * 0.45, 0.5);     // the line, and a fainter second pass
+    const bez = (a, b, c, d) => Array.from({length: 27}, (_, i) => { const t = i / 26, m = 1 - t; return [0, 1].map(k => m * m * m * a[k] + 3 * m * m * t * b[k] + 3 * m * t * t * c[k] + t * t * t * d[k]); });
+    let o = '', from;                                                                      // from: a point just before the tip, to aim the head
+    if (kind === 'rake'){                              // three tines, the outer two broken, the middle one carrying on as the arrow
+      const tine = (x, a, b, bow) => Array.from({length: 27}, (_, i) => [x + Math.sin(i / 26 * Math.PI) * bow, S.y + h * (a + (b - a) * i / 26)]);
+      o = twice(tine(E.x, 0, 1, 0.5), 2.1, 1);
+      [[-1, -0.02, 0.3], [-1, 0.37, 0.82], [1, 0.05, 0.62], [1, 0.69, 0.78]].forEach(([k, a, b]) => { o += twice(tine(E.x + k * 4.6 + (rnd() - 0.5) * j, a, b, k * 0.35), 1.7); });
+      from = [E.x, E.y - 9];
+    } else if (kind === 'flower'){                     // the tool's six-petal flower, low on the line and only partly drawn
+      const v = 0.62, cx = S.x + w * v * v * (3 - 2 * v), cy = S.y + h * v, Ro = 11.9, Ri = 3.9, LEN = [1, 1.1, 1.02, 1.03, 1.04, 1.08];
+      const dir = a => { const t = (a - 14) * Math.PI / 180 - Math.PI / 2; return [Math.cos(t), Math.sin(t)]; };
+      const at = a => { const u = dir(a), r = Ri + (Ro * LEN[Math.floor(a / 60 + 1e-6) % 6] - Ri) * Math.pow((1 - Math.cos(a * Math.PI / 30)) / 2, 0.8); return [cx + u[0] * r, cy + u[1] * r]; };
+      const arc = (a, b) => { const n = Math.ceil(Math.abs(b - a) / 2.5); return Array.from({length: n + 1}, (_, i) => at(a + (b - a) * i / n)); };
+      const T = at(360), B = at(180), ut = dir(360), ub = dir(180), a0 = Math.min(11, (cy - S.y) * 0.4), a1 = Math.min(15, (E.y - cy) * 0.35);
+      const stem = bez([S.x, S.y], [S.x - 0.5, S.y + (cy - S.y) * 0.3], [T[0] + ut[0] * a0 - 2, T[1] + ut[1] * a0], T), out = bez(B, [B[0] + ub[0] * a1 + 2, B[1] + ub[1] * a1], [E.x, E.y - (E.y - cy) * 0.35], [E.x, E.y]);
+      o = twice(stem.concat(arc(360, 246)), 2) + twice(arc(13, 50), 1.8) + twice(arc(78, 113), 1.8) + twice(arc(128, 180).concat(out), 2);
+      from = out[17];
+    } else {
+      const [[sx, ex], ...raw] = TRACE[kind], fit = ([x, y]) => { const v = (y - 494) / 260; return [S.x + w * v + (x - sx - (ex - sx) * v) / 3, S.y + h * v]; };
+      const P = raw.map((p, i) => { const q = fit(p); return i === raw.length - 1 ? [E.x, E.y] : [q[0] + (rnd() - 0.5) * j * 1.3, q[1] + (rnd() - 0.5) * j * 1.1]; }), pts = [], n = P.length - 1;
+      const tan = (i, d) => { if (kind === 'star' && STAR_TIPS.includes(i)) return [0, 0];
+        const a = P[Math.max(0, i - 1)], b = P[Math.min(n, i + 1)], m = [(b[0] - a[0]) * 0.42, (b[1] - a[1]) * 0.42], q = Math.min(1, d * 1.1 / (Math.hypot(m[0], m[1]) || 1)); return [m[0] * q, m[1] * q]; };
+      for (let i = 0; i < n; i++){ const p = P[i], q = P[i + 1], d = Math.hypot(q[0] - p[0], q[1] - p[1]), a = tan(i, d), b = tan(i + 1, d);
+        for (let k = 0; k < 9; k++){ const t = k / 9, t2 = t * t, t3 = t2 * t; pts.push([0, 1].map(c => (2 * t3 - 3 * t2 + 1) * p[c] + (t3 - 2 * t2 + t) * a[c] + (3 * t2 - 2 * t3) * q[c] + (t3 - t2) * b[c])); } }
+      pts.push([E.x, E.y]); from = pts[pts.length - 12];
+      if (kind === 'draw'){                            // the line breaks for a few loose dots
+        const A = wob(pts, 0.6, pa), B = wob(pts, 1.5, pb + 2);
+        const dots = DRAW_DOTS.map(p => { const q = fit(p); return A.reduce((m, c) => Math.hypot(c[0] - q[0], c[1] - q[1]) < Math.hypot(m[0] - q[0], m[1] - q[1]) ? c : m); });
+        const runs = Q => { const r = [[]]; Q.forEach(p => { if (dots.some(c => Math.abs(p[2] - c[2]) < 4.5)){ if (r[r.length - 1].length) r.push([]); } else r[r.length - 1].push(p); }); return r.filter(x => x.length > 1); };
+        o = runs(A).map(x => ink(x, 2.3)).join('') + runs(B).map(x => ink(x, 1.1, 0.5)).join('') + dots.map(c => '<path d="M' + f(c[0]) + ' ' + f(c[1]) + 'l.3 .25" stroke-width="2.9"/>').join('');
+      } else o = twice(pts, 2.3, 1);
+    }
+    const q = Math.atan2(E.y - from[1], E.x - from[0]) * 0.5 + Math.PI / 4;                // the head leans only half as far as the line does
+    const wing = (d, L, bow) => { const x = E.x - Math.cos(q + d) * L, y = E.y - Math.sin(q + d) * L; return Array.from({length: 7}, (_, i) => { const t = i / 6, b = Math.sin(t * Math.PI) * bow; return [x + (E.x - x) * t + b, y + (E.y - y) * t + b * 0.4, i * 1.5]; }); };
+    return o + ink(wing(0.52 + rnd() * 0.12, 8.5 + rnd() * 1.2, 0.5), 2.3) + ink(wing(-0.5 - rnd() * 0.14, 8.5 + rnd() * 1.8, -0.5).reverse(), 2.2);
+  }
+  function tear(w, h){                                // a sheet with finely ripped edges; its shadow falls down and left, as if lit from the top right
+    const P = [];
+    const side = (x0, y0, x1, y1, nx, ny) => {          // n points outwards
+      const len = Math.hypot(x1 - x0, y1 - y0), a = Math.random() * 6.3, b = Math.random() * 6.3;
+      for (let d = 0; d < len; d += 1 + Math.random() * 1.6){
+        const k = d / len, o = (Math.sin(d / 26 + a) * 0.6 + Math.sin(d / 7 + b) * 0.35) * Math.min(1, d / 10, (len - d) / 10) + (Math.random() - 0.5) * 1.1;
+        P.push((x0 + (x1 - x0) * k + nx * o).toFixed(2) + ' ' + (y0 + (y1 - y0) * k + ny * o).toFixed(2));
+      }
+    };
+    side(0, 0, w, 0, 0, -1); side(w, 0, w, h, 1, 0); side(w, h, 0, h, 0, 1); side(0, h, 0, 0, -1, 0);
+    torn.setAttribute('width', w); torn.setAttribute('height', h);
+    torn.innerHTML = '<path class="sheet" d="M' + P.join('L') + 'Z"/>';
+  }
+  const step = () => walk ? {mode: 'head', target: () => [$('t-' + walk.cur)], lines: () => [walk.cur, toolLine(walk.cur)]} : steps[idx];
+  function pick(t){ walking = true; setTool(t); walking = false; }
+  function armWalk(){ clearTimeout(walkT); if (walk) walkT = setTimeout(() => { if (ptr) armWalk(); else advance(); }, TOOL_MS); }
+  function showTool(t, chosen){                       // chosen: picked by the person, so it is the tool they get back afterwards
+    if (!walk) walk = {left: TOOLS.slice(), home: t};
+    if (chosen) walk.home = t;
+    walk.cur = t; walk.left = walk.left.filter(x => x !== t);
+    render(); armWalk();
+  }
+  function stopWalk(){ clearTimeout(walkT); if (!walk) return; const h = walk.home; walk = null; pick(h); }
+  function advance(){
+    if (walk && walk.left.length){                     // on to the next tool along the bar, wrapping round
+      const i = TOOLS.indexOf(walk.cur), t = TOOLS.map((_, k) => TOOLS[(i + 1 + k) % TOOLS.length]).find(x => walk.left.includes(x));
+      pick(t); showTool(t); return;
+    }
+    if (!walk && steps[idx].tools){ showTool(tool); return; }
+    stopWalk();
+    if (idx < steps.length - 1){ idx++; render(); } else end();
   }
   function place(){
     if (!open) return;
-    const s = steps[idx], vw = innerWidth, vh = innerHeight, cw = card.offsetWidth, ch = card.offsetHeight, T = s.target && rectOf(s.target());
+    const s = step(), vw = innerWidth, vh = innerHeight, cw = card.offsetWidth, ch = card.offsetHeight, T = s.target && rectOf(s.target());
+    tear(cw, ch);
     const put = (l, t) => { card.style.left = f1(l) + 'px'; card.style.top = f1(t) + 'px'; };
-    if (!T){ arrow.style.display = 'none'; put((vw - cw) / 2, Math.max(12, (vh - ch) / 2 - 24)); return; }
-    const GAP = s.narrow ? 30 : 56, tcx = (T.left + T.right) / 2, tcy = (T.top + T.bottom) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    arrow.style.display = ''; arrow.setAttribute('width', vw); arrow.setAttribute('height', vh); arrow.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+    const wash = R => (R ? '<defs><filter id="tourblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><mask id="tourmask" maskUnits="userSpaceOnUse" x="0" y="0" width="' + vw + '" height="' + vh + '"><rect width="' + vw + '" height="' + vh + '" fill="#fff"/><rect x="' + f1(R.left - 3) + '" y="' + f1(R.top - 3) + '" width="' + f1(R.right - R.left + 6) + '" height="' + f1(R.bottom - R.top + 6) + '" fill="#000" filter="url(#tourblur)"/></mask></defs>' : '')
+      + '<rect class="wash" width="' + vw + '" height="' + vh + '"' + (R ? ' mask="url(#tourmask)"' : '') + '/><rect class="grey" width="' + vw + '" height="' + vh + '"/>';   // the page fades to the sketchbook's grey (same two layers as #bk and .bkbox); what is being explained stays dark on it
+    if (!T){ arrow.innerHTML = wash(null); put((vw - cw) / 2, Math.max(12, (vh - ch) / 2 - 24)); return; }
+    const END = 8, GAP = s.narrow ? 40 : s.tools ? 106 : 60, tcx = (T.left + T.right) / 2, tcy = (T.top + T.bottom) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
     let dir;
     if (s.dir === 'right' && T.right + GAP + cw <= vw - 8) dir = 'right';          // beside the menu, so its dropdown stays clear
-    else if (T.left > vw * 0.66 && T.left - GAP - cw >= 8) dir = 'left';
+    else if (s.narrow && T.left > vw * 0.66 && T.left - GAP - cw >= 8) dir = 'left';
     else if (tcy > vh * 0.5) dir = (T.top - GAP - ch >= 8) ? 'above' : 'below';
     else dir = (T.bottom + GAP + ch <= vh - 8) ? 'below' : 'above';
     let S, E, l, t;
-    if (dir === 'right'){ l = T.right + GAP; t = cl(tcy - ch / 2, 12, vh - ch - 12); S = {x: l - 3, y: cl(tcy, t + 16, t + ch - 16)}; E = {x: T.right + 7, y: tcy}; }
-    else if (dir === 'left'){ l = T.left - GAP - cw; t = cl(tcy - ch / 2, 12, vh - ch - 12); S = {x: l + cw + 3, y: cl(tcy, t + 16, t + ch - 16)}; E = {x: T.left - 7, y: tcy}; }
+    if (dir === 'right'){ l = T.right + GAP; t = cl(tcy - ch / 2, 12, vh - ch - 12); S = {x: l - 8, y: cl(tcy, t + 16, t + ch - 16)}; E = {x: T.right + END, y: tcy}; }
+    else if (dir === 'left'){ l = T.left - GAP - cw; t = cl(tcy - ch / 2, 12, vh - ch - 12); S = {x: l + cw + 8, y: cl(tcy, t + 16, t + ch - 16)}; E = {x: T.left - END, y: tcy}; }
     else {
       l = cl(tcx - cw / 2, 12, vw - cw - 12); const sx = cl(tcx, l + 22, l + cw - 22);
-      if (dir === 'above'){ t = T.top - GAP - ch; S = {x: sx, y: t + ch + 3}; E = {x: tcx, y: T.top - 7}; }
-      else { t = T.bottom + GAP; S = {x: sx, y: t - 3}; E = {x: tcx, y: T.bottom + 7}; }
+      if (dir === 'above'){ t = T.top - GAP - ch; S = {x: sx, y: t + ch + 8}; E = {x: tcx, y: T.top - END}; }
+      else { t = T.bottom + GAP; S = {x: sx, y: t - 8}; E = {x: tcx, y: T.bottom + END}; }
     }
     put(l, t);
-    const bend = s.narrow ? 0 : idx % 2 ? 1 : -1;                                    // side-menu arrows are short and straight
-    arrow.style.display = ''; arrow.setAttribute('width', vw); arrow.setAttribute('height', vh); arrow.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
-    arrow.innerHTML = '<g class="f1"><path d="' + arrowPath(S, E, bend, 0) + '"/></g><g class="f2"><path d="' + arrowPath(S, E, bend, 1.6) + '"/></g>';
+    if (s.tools && (dir === 'above' || dir === 'below')){
+      const each = j => TOOLS.map((k, i) => { const b = $('t-' + k).getBoundingClientRect(); return toolArrow(k, {x: l + 20 + (cw - 40) * i / (TOOLS.length - 1), y: S.y + (dir === 'above' ? 4 : -4)}, {x: (b.left + b.right) / 2, y: E.y}, j); }).join('');
+      const grain = '<defs><filter id="tourpencil" filterUnits="userSpaceOnUse" x="' + f1(Math.min(l, T.left) - 20) + '" y="' + f1(Math.min(S.y, E.y) - 16) + '" width="' + f1(Math.max(l + cw, T.right) - Math.min(l, T.left) + 40) + '" height="' + f1(Math.abs(E.y - S.y) + 32) + '"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" result="d"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 4.1" result="g"/><feComposite in="d" in2="g" operator="in"/></filter></defs>';      // rough edges and paper grain
+      arrow.innerHTML = grain + wash(T) + '<g class="f1"><g filter="url(#tourpencil)">' + each(0.6) + '</g></g><g class="f2"><g filter="url(#tourpencil)">' + each(0.9) + '</g></g>'; return;
+    }
+    arrow.innerHTML = wash(T) + '<g class="f1"><path d="' + arrowPath(S, E, 0) + '"/></g><g class="f2"><path d="' + arrowPath(S, E, 1.6) + '"/></g>';
   }
   function render(){
-    const s = steps[idx], L = s.lines();
+    const s = step(), L = s.lines();
     tl.textContent = '';
     L.forEach((txt, i) => {
       const sp = document.createElement('span'); sp.textContent = txt;
       sp.className = s.mode === 'big' ? 'big' : s.mode === 'head' ? (i ? 'sub' : 'main') : 'it';
-      sp.style.animationDelay = (i * 0.45) + 's'; tl.appendChild(sp);                      // lines arrive one at a time
+      sp.style.animationDelay = (i * 0.25) + 's'; tl.appendChild(sp);                      // lines arrive one at a time
     });
     tn.textContent = '';
     const last = idx === steps.length - 1;
     next.textContent = last ? 'done' : 'next'; skip.style.visibility = last ? 'hidden' : '';
     card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
-    card.style.width = s.narrow ? '148px' : '';                                            // side-menu steps get a slim card
+    card.classList.toggle('narrow', !!s.narrow);                                            // side-menu steps get a slim card
     card.hidden = false; place();
   }
   function end(){
-    if (!open) return; open = false; card.hidden = true; arrow.style.display = 'none';
+    if (!open) return; stopWalk(); open = false; document.body.classList.remove('tourdraw'); card.hidden = true; arrow.style.display = 'none';
     try { localStorage.setItem(KEY, '1'); } catch (_) {}
   }
   function build(){
@@ -1534,22 +1644,27 @@ const Tour = (() => {
     card = document.createElement('div'); card.id = 'tour'; card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'How to use sketch-a-score');
     card.innerHTML = '<div class="tl" aria-live="polite"></div><div class="tb"><button type="button" class="tskip">skip</button><span class="tn"></span><button type="button" class="tnext">next</button></div>';
     tl = card.querySelector('.tl'); tn = card.querySelector('.tn'); next = card.querySelector('.tnext'); skip = card.querySelector('.tskip');
+    torn = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); torn.setAttribute('class', 'torn'); torn.setAttribute('aria-hidden', 'true'); card.prepend(torn);
     arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); arrow.id = 'tourarrow'; arrow.setAttribute('class', 'hd'); arrow.setAttribute('aria-hidden', 'true');
-    arrow.setAttribute('fill', 'none'); arrow.setAttribute('stroke', 'currentColor'); arrow.setAttribute('stroke-width', '1.6'); arrow.setAttribute('stroke-linecap', 'round'); arrow.setAttribute('stroke-linejoin', 'round');
+    arrow.setAttribute('fill', 'none'); arrow.setAttribute('stroke', 'currentColor'); arrow.setAttribute('stroke-width', '2'); arrow.setAttribute('stroke-linecap', 'round'); arrow.setAttribute('stroke-linejoin', 'round');
     document.body.append(arrow, card);
-    next.addEventListener('click', () => { if (idx < steps.length - 1){ idx++; render(); } else end(); });
+    next.addEventListener('click', advance);
     skip.addEventListener('click', end);
+    addEventListener('toolpicked', e => { if (open && !walking && (walk || steps[idx].tools)) showTool(e.detail, true); });
+    stage.addEventListener('pointerdown', () => { if (!open) return; document.body.classList.add('tourdraw'); if (walk) walk.home = walk.cur; clearTimeout(walkT); });      // drawing mid-tour: the ink layer comes up over the grey page, so marks stay clear while the rest stays faded, and the walk waits
+    ['pointerup', 'pointercancel'].forEach(t => stage.addEventListener(t, () => { if (open) armWalk(); }));
   }
   function start(focus){
     clearTimeout(beat); build(); if (open) return;
     hintGone = true; $('hint').hidden = true; $('scalemenu').hidden = false;              // the how-to line becomes the scale menu, which the last step points at
     steps = STEPS.filter(s => (!s.target || rectOf(s.target())) && !(s.mode === 'big' && touch()));   // no gesture step on phones if (!steps.length) return;
-    idx = 0; open = true;
+    idx = 0; walk = null; open = true;
     const t = $('tapstart'); if (t) t.remove();                                           // the tour replaces the quick 'tap to start' prompt
     render(); if (focus) next.focus();
   }
   addEventListener('keydown', e => { if (open && e.key === 'Escape') end(); });
   addEventListener('resize', () => { if (open) requestAnimationFrame(place); });
+  if (document.fonts) Promise.all(['800 28px Rokkitt', '400 15px "Courier Prime"', '700 15px "Courier Prime"'].map(f => document.fonts.load(f))).then(place, () => {});     // fetched early, and the card is refitted if they land while it is open
   $('helpbtn').addEventListener('click', () => { if (open) end(); else start(true); });
   if (!/^#d=/.test(location.hash)) addEventListener('promptgone', e => {                // the tour opens on every load, except when a shared sketch is being opened
     if (steps.length) return;                                                            // already opened from the help button
