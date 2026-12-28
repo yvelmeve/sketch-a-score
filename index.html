@@ -1529,8 +1529,8 @@ const Tour = (() => {
       o = twice(tine(E.x, 0, 1, 0.5), 2.1, 1);
       [[-1, -0.02, 0.3], [-1, 0.37, 0.82], [1, 0.05, 0.62], [1, 0.69, 0.78]].forEach(([k, a, b]) => { o += twice(tine(E.x + k * 4.6 + (rnd() - 0.5) * j, a, b, k * 0.35), 1.7); });
       from = [E.x, E.y - 9];
-    } else if (kind === 'flower'){                     // the tool's six-petal flower, low on the line and only partly drawn
-      const v = 0.62, cx = S.x + w * v * v * (3 - 2 * v), cy = S.y + h * v, Ro = 11.9, Ri = 3.9, LEN = [1, 1.1, 1.02, 1.03, 1.04, 1.08];
+    } else if (kind === 'flower'){                     // the tool's six-petal flower, high on the line and only partly drawn
+      const v = 0.33, cx = S.x + w * v * v * (3 - 2 * v), cy = S.y + h * v, Ro = 11.9, Ri = 3.9, LEN = [1, 1.1, 1.02, 1.03, 1.04, 1.08];
       const dir = a => { const t = (a - 14) * Math.PI / 180 - Math.PI / 2; return [Math.cos(t), Math.sin(t)]; };
       const at = a => { const u = dir(a), r = Ri + (Ro * LEN[Math.floor(a / 60 + 1e-6) % 6] - Ri) * Math.pow((1 - Math.cos(a * Math.PI / 30)) / 2, 0.8); return [cx + u[0] * r, cy + u[1] * r]; };
       const arc = (a, b) => { const n = Math.ceil(Math.abs(b - a) / 2.5); return Array.from({length: n + 1}, (_, i) => at(a + (b - a) * i / n)); };
