@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;1,300&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=DM+Mono:ital,wght@0,300;0,400;1,300&amp;display=swap" rel="stylesheet">
 <style>
 :root{
   /* Layout: one full-bleed sheet of paper; title top-left, tool strip bottom-centre. Single light world by choice. */
@@ -232,21 +232,26 @@ body .corner{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area
 #snd svg,#gridbtn svg,#save svg,#share svg{display:block}
 .corner .row{display:flex;flex-direction:column;align-items:flex-end;gap:0}
 #helpbtn svg{display:block}
-#tour{position:fixed;z-index:60;box-sizing:border-box;width:min(268px,calc(100vw - 24px));padding:14px 16px 8px;background:var(--paper);border-radius:3px;color:var(--char);font-size:12.5px;letter-spacing:.03em;line-height:1.6}
+#tour{position:fixed;z-index:60;box-sizing:border-box;width:min(300px,calc(100vw - 24px));padding:16px 16px 12px 18px;background:var(--char);border-radius:6px;box-shadow:0 6px 22px rgba(47,47,52,.28);color:var(--paper);font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:700;font-size:15px;letter-spacing:0;line-height:1.35}
+#tour.narrow{width:152px;padding:14px 12px 10px 14px}
 #tour[hidden]{display:none}
-#tour.in{animation:menuIn .35s ease both}
-#tour .tl span{display:block;opacity:0;animation:tourIn .5s ease forwards}
-#tour .tl .big{font-size:17px;line-height:1.7}
-#tour .tl .main{font-size:14px;margin-bottom:2px}
-#tour .tl .sub{font-weight:300;color:var(--char-soft)}
+#tour.in{animation:tourPop .4s cubic-bezier(.3,1.5,.5,1) both}
+#tour .tl span{display:block;opacity:0;animation:tourIn .35s ease forwards}
+#tour .tl .big{font-size:24px;font-weight:800;line-height:1.35}
+#tour .tl .main{font-size:24px;font-weight:800;line-height:1.15;margin-bottom:4px}
+#tour.narrow .tl .main{font-size:20px}
 @keyframes tourIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-#tour .tb{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
-#tour .tn{font-size:11px;font-weight:300;color:var(--char-faint)}
-#tour .tb button{background:none;border:0;margin:0;padding:6px 0;font:inherit;letter-spacing:inherit;color:var(--char);cursor:pointer}
-#tour .tb .tskip{color:var(--char-soft);font-weight:300}
+@keyframes tourPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+#tour .tb{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+#tour .tn:empty{display:none}
+#tour .tb button{background:none;border:0;margin:0;padding:8px 0;font:inherit;letter-spacing:inherit;color:var(--paper);cursor:pointer}
+#tour .tb .tskip{opacity:.8}
+#tour .tb .tnext{background:var(--paper);color:var(--char);font-weight:800;padding:8px 16px;border-radius:4px}
 #tour .tb button:hover{text-decoration:underline}
-#tour .tb button:focus-visible{outline:1px dashed var(--char);outline-offset:3px}
-#tourarrow{position:fixed;left:0;top:0;pointer-events:none;z-index:59;color:var(--char-soft)}
+#tour .tb button:focus-visible{outline:2px dashed var(--paper);outline-offset:3px}
+@media (pointer:coarse){#tour .tb button{min-height:44px;min-width:44px}#tour .tb .tskip{text-align:left}}
+#tourarrow{position:fixed;left:0;top:0;pointer-events:none;z-index:59;color:var(--char)}
+#tourarrow .wash{fill:var(--paper);fill-opacity:.66;stroke:none}
 #tourarrow .f1,#tourarrow .f2{transform:none}
 @media (prefers-reduced-motion:reduce){#tour .tl span{animation:none;opacity:1}#tour.in{animation:none}}
 .hd .dot{display:none}
@@ -1486,29 +1491,37 @@ const Tour = (() => {
     const a = wing(0.5), b = wing(-0.5);
     return 'M' + f1(s0.x) + ' ' + f1(s0.y) + ' Q' + f1(C.x) + ' ' + f1(C.y) + ' ' + f1(e0.x) + ' ' + f1(e0.y) + ' M' + f1(a.x) + ' ' + f1(a.y) + ' L' + f1(e0.x) + ' ' + f1(e0.y) + ' L' + f1(b.x) + ' ' + f1(b.y);
   }
+  function ringPath(R, j){                           // a loose hand-drawn outline around the thing being explained
+    const r = () => (Math.random() - 0.5) * 2 * j, k = Math.min(12, (R.right - R.left) / 2, (R.bottom - R.top) / 2), pt = (x, y) => f1(x + r()) + ' ' + f1(y + r());
+    const {left: l, top: t, right: g, bottom: b} = R;
+    return 'M' + pt(l + k, t) + ' L' + pt(g - k, t) + ' Q' + pt(g, t) + ' ' + pt(g, t + k) + ' L' + pt(g, b - k) + ' Q' + pt(g, b) + ' ' + pt(g - k, b) + ' L' + pt(l + k, b) + ' Q' + pt(l, b) + ' ' + pt(l, b - k) + ' L' + pt(l, t + k) + ' Q' + pt(l, t) + ' ' + pt(l + k + 5, t - 1);
+  }
   function place(){
     if (!open) return;
     const s = steps[idx], vw = innerWidth, vh = innerHeight, cw = card.offsetWidth, ch = card.offsetHeight, T = s.target && rectOf(s.target());
     const put = (l, t) => { card.style.left = f1(l) + 'px'; card.style.top = f1(t) + 'px'; };
-    if (!T){ arrow.style.display = 'none'; put((vw - cw) / 2, Math.max(12, (vh - ch) / 2 - 24)); return; }
-    const GAP = s.narrow ? 30 : 56, tcx = (T.left + T.right) / 2, tcy = (T.top + T.bottom) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    arrow.style.display = ''; arrow.setAttribute('width', vw); arrow.setAttribute('height', vh); arrow.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+    const page = 'M0 0H' + vw + 'V' + vh + 'H0Z', wash = hole => '<path class="wash" fill-rule="evenodd" d="' + page + (hole ? ' ' + hole + 'Z' : '') + '"/>';   // the page fades back, except for what is being explained
+    if (!T){ arrow.innerHTML = wash(''); put((vw - cw) / 2, Math.max(12, (vh - ch) / 2 - 24)); return; }
+    const PAD = 7, END = PAD + 6, GAP = s.narrow ? 40 : 60, tcx = (T.left + T.right) / 2, tcy = (T.top + T.bottom) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
     let dir;
     if (s.dir === 'right' && T.right + GAP + cw <= vw - 8) dir = 'right';          // beside the menu, so its dropdown stays clear
-    else if (T.left > vw * 0.66 && T.left - GAP - cw >= 8) dir = 'left';
+    else if (s.narrow && T.left > vw * 0.66 && T.left - GAP - cw >= 8) dir = 'left';
     else if (tcy > vh * 0.5) dir = (T.top - GAP - ch >= 8) ? 'above' : 'below';
     else dir = (T.bottom + GAP + ch <= vh - 8) ? 'below' : 'above';
     let S, E, l, t;
-    if (dir === 'right'){ l = T.right + GAP; t = cl(tcy - ch / 2, 12, vh - ch - 12); S = {x: l - 3, y: cl(tcy, t + 16, t + ch - 16)}; E = {x: T.right + 7, y: tcy}; }
-    else if (dir === 'left'){ l = T.left - GAP - cw; t = cl(tcy - ch / 2, 12, vh - ch - 12); S = {x: l + cw + 3, y: cl(tcy, t + 16, t + ch - 16)}; E = {x: T.left - 7, y: tcy}; }
+    if (dir === 'right'){ l = T.right + GAP; t = cl(tcy - ch / 2, 12, vh - ch - 12); S = {x: l - 3, y: cl(tcy, t + 16, t + ch - 16)}; E = {x: T.right + END, y: tcy}; }
+    else if (dir === 'left'){ l = T.left - GAP - cw; t = cl(tcy - ch / 2, 12, vh - ch - 12); S = {x: l + cw + 3, y: cl(tcy, t + 16, t + ch - 16)}; E = {x: T.left - END, y: tcy}; }
     else {
       l = cl(tcx - cw / 2, 12, vw - cw - 12); const sx = cl(tcx, l + 22, l + cw - 22);
-      if (dir === 'above'){ t = T.top - GAP - ch; S = {x: sx, y: t + ch + 3}; E = {x: tcx, y: T.top - 7}; }
-      else { t = T.bottom + GAP; S = {x: sx, y: t - 3}; E = {x: tcx, y: T.bottom + 7}; }
+      if (dir === 'above'){ t = T.top - GAP - ch; S = {x: sx, y: t + ch + 3}; E = {x: tcx, y: T.top - END}; }
+      else { t = T.bottom + GAP; S = {x: sx, y: t - 3}; E = {x: tcx, y: T.bottom + END}; }
     }
     put(l, t);
     const bend = s.narrow ? 0 : idx % 2 ? 1 : -1;                                    // side-menu arrows are short and straight
-    arrow.style.display = ''; arrow.setAttribute('width', vw); arrow.setAttribute('height', vh); arrow.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
-    arrow.innerHTML = '<g class="f1"><path d="' + arrowPath(S, E, bend, 0) + '"/></g><g class="f2"><path d="' + arrowPath(S, E, bend, 1.6) + '"/></g>';
+    const ring = {left: Math.max(3, T.left - PAD), top: Math.max(3, T.top - PAD), right: Math.min(vw - 3, T.right + PAD), bottom: Math.min(vh - 3, T.bottom + PAD)};
+    const frame = (c, j) => '<g class="' + c + '"><path d="' + arrowPath(S, E, bend, j) + '"/><path d="' + ringPath(ring, j * 0.8) + '"/></g>';
+    arrow.innerHTML = wash(ringPath(ring, 0)) + frame('f1', 0) + frame('f2', 1.6);
   }
   function render(){
     const s = steps[idx], L = s.lines();
@@ -1516,13 +1529,13 @@ const Tour = (() => {
     L.forEach((txt, i) => {
       const sp = document.createElement('span'); sp.textContent = txt;
       sp.className = s.mode === 'big' ? 'big' : s.mode === 'head' ? (i ? 'sub' : 'main') : 'it';
-      sp.style.animationDelay = (i * 0.45) + 's'; tl.appendChild(sp);                      // lines arrive one at a time
+      sp.style.animationDelay = (i * 0.25) + 's'; tl.appendChild(sp);                      // lines arrive one at a time
     });
     tn.textContent = '';
     const last = idx === steps.length - 1;
     next.textContent = last ? 'done' : 'next'; skip.style.visibility = last ? 'hidden' : '';
     card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
-    card.style.width = s.narrow ? '148px' : '';                                            // side-menu steps get a slim card
+    card.classList.toggle('narrow', !!s.narrow);                                            // side-menu steps get a slim card
     card.hidden = false; place();
   }
   function end(){
@@ -1535,7 +1548,7 @@ const Tour = (() => {
     card.innerHTML = '<div class="tl" aria-live="polite"></div><div class="tb"><button type="button" class="tskip">skip</button><span class="tn"></span><button type="button" class="tnext">next</button></div>';
     tl = card.querySelector('.tl'); tn = card.querySelector('.tn'); next = card.querySelector('.tnext'); skip = card.querySelector('.tskip');
     arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); arrow.id = 'tourarrow'; arrow.setAttribute('class', 'hd'); arrow.setAttribute('aria-hidden', 'true');
-    arrow.setAttribute('fill', 'none'); arrow.setAttribute('stroke', 'currentColor'); arrow.setAttribute('stroke-width', '1.6'); arrow.setAttribute('stroke-linecap', 'round'); arrow.setAttribute('stroke-linejoin', 'round');
+    arrow.setAttribute('fill', 'none'); arrow.setAttribute('stroke', 'currentColor'); arrow.setAttribute('stroke-width', '2.6'); arrow.setAttribute('stroke-linecap', 'round'); arrow.setAttribute('stroke-linejoin', 'round');
     document.body.append(arrow, card);
     next.addEventListener('click', () => { if (idx < steps.length - 1){ idx++; render(); } else end(); });
     skip.addEventListener('click', end);
