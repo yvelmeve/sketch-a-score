@@ -216,7 +216,7 @@ body .corner{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area
   .bpm{font-size:14px}
   body .corner{font-size:14px}
   body .corner button{min-width:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center}
-  #share{order:-1}
+  #tapstart{top:39%;margin:0}
   #scalemenu{font-size:14px}
   #scalemenu button,#scalelist button{padding:10px 0}
   #scale i{font-size:11px}
@@ -256,11 +256,19 @@ body .corner{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area
 #tour .tb button:hover{text-decoration:underline}
 #tour .tb button:focus-visible{outline:2px dashed var(--char);outline-offset:3px}
 @media (pointer:coarse){#tour .tb button{min-height:44px;min-width:44px}#tour .tb .tskip{text-align:left}}
-#tourarrow{position:fixed;left:0;top:0;pointer-events:none;z-index:58;color:var(--char)}
+#tourarrow{position:fixed;left:0;top:0;pointer-events:none;z-index:58;color:var(--char);animation:tourFade 2s ease-in-out both}     /* the page greys over gently when the tour opens; later steps do not replay it */
+@keyframes tourFade{from{opacity:0}to{opacity:1}}
 #tourarrow .wash{fill:var(--paper);fill-opacity:.88;stroke:none}
-body.tourdraw #stage{position:absolute}
-body.tourdraw #stage canvas{pointer-events:none}
-body.tourdraw :is(#c,#o){z-index:59}
+body:is(.tourdraw,[data-tour]) #stage{position:absolute}
+body:is(.tourdraw,[data-tour]) #stage canvas{pointer-events:none}
+/* what a step is about comes up over the grey page, on that step only */
+body.tourdraw :is(#c,#o),body[data-tour="play"] #o,body[data-tour="edit"].tourused #c,body[data-tour="grid"] #grid,body[data-tour="save"] #menu,
+body[data-tour="scale"] :is(.mark,#scaletoast),body[data-tour="scale"].tourused #scale{z-index:59}
+body[data-tour="scale"] .mark h1{opacity:.14}
+body[data-tour="scale"] #scalelist{background:var(--paper)}
+body[data-tour="scale"] #scaletoast{background:none;align-items:flex-end;padding-bottom:34vh}
+body > #rnote{display:none;position:fixed;z-index:59;left:12px;right:var(--noteright,12px);top:var(--notetop,12px);max-width:none;margin:0;color:var(--char)}
+body[data-tour="note"] > #rnote:not(:empty),body[data-tour="save"] > #rnote:not(:empty){display:block}
 #tourarrow .grey{fill:var(--char);fill-opacity:.05;stroke:none}
 #tourarrow mask *{stroke:none}
 #tourarrow .f1,#tourarrow .f2{transform:none}
@@ -1473,19 +1481,18 @@ const Tour = (() => {
   const STEPS = [
     {mode: 'big', lines: () => touch() ? ['tap for a dot', 'drag for a line', 'circle tool for circles'] : ['click for a dot', 'drag for a line', 'shift + hold for a circle']},
     {mode: 'head', tools: 1, target: q('.bar .grp'), lines: () => touch() ? ['pick a tool'] : ['pick a tool', 'keys: 1 · 2 · 3 · 4 · 5']},
-    {mode: 'head', target: q('#scan'), lines: () => touch() ? ['play / pause'] : ['play / pause', 'space plays and stops']},
+    {mode: 'head', on: 'play', target: q('#scan'), lines: () => touch() ? ['play / pause'] : ['play / pause', 'space plays and stops']},
     {mode: 'head', target: q('#snd'), lines: () => ['mute / unmute']},
-    {mode: 'head', target: q('#slwrap', '#bpmval'), lines: () => touch() ? ['speed in bpm'] : ['speed in bpm', 'drag or type a number']},
-    {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo']},
-    {mode: 'head', narrow: 1, target: q('#gridbtn'), lines: () => touch() ? ['grid'] : ['grid', 'key: g']},
-    {mode: 'head', narrow: 1, target: q('#bkbtn'), lines: () => ['your sketchbook']},
-    {mode: 'head', narrow: 1, target: q('#rec'), lines: () => ['screen record']},
-    {mode: 'head', narrow: 1, target: q('#save'), lines: () => ['save']},
-    {mode: 'head', narrow: 1, target: q('#share'), lines: () => ['share this drawing']},
-    {mode: 'head', narrow: 1, dir: 'right', target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['change the scale']},
+    {mode: 'head', on: 'play', target: q('#slwrap', '#bpmval'), lines: () => touch() ? ['speed in bpm'] : ['speed in bpm', 'drag or type a number']},
+    {mode: 'head', on: 'edit', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo']},
+    {mode: 'head', narrow: 1, on: 'grid', target: q('#gridbtn'), lines: () => touch() ? ['grid'] : ['grid', 'key: g']},
+    {mode: 'head', narrow: 1, on: 'note', target: q('#bkbtn'), lines: () => ['your sketchbook']},
+    {mode: 'head', narrow: 1, on: 'note', target: q('#rec'), lines: () => ['screen record']},
+    {mode: 'head', narrow: 1, on: 'save', panel: q('#menu'), target: q('#save'), lines: () => ['save']},
+    {mode: 'head', narrow: 1, on: 'note', target: q('#share'), lines: () => ['share this drawing']},
+    {mode: 'head', narrow: 1, dir: 'right', on: 'scale', panel: q('#scalelist'), target: q('#scalebtn', '#scalemenu .lbl'), lines: () => ['change the scale']},
     {mode: 'head', narrow: 1, target: q('#helpbtn'), lines: () => ['repeat this tour']}
   ];
-  if (touch()){ const i = STEPS.findIndex(x => x.lines && String(x.lines()) === 'save'); if (i >= 0 && STEPS[i + 1] && String(STEPS[i + 1].lines()) === 'share this drawing'){ const t = STEPS[i]; STEPS[i] = STEPS[i + 1]; STEPS[i + 1] = t; } }     // share sits above save on phones
   const TOOLS = ['draw', 'circle', 'rake', 'flower', 'star'], TOOL_MS = 2800;
   const toolLine = t => t === 'draw' ? (touch() ? 'tap' : 'click') + ' for a dot, drag for a line' : t === 'rake' ? 'drag for lines side by side' : touch() ? 'hold to grow' : 'click and hold to grow';
   let walk = null, walkT = 0, walking = false;         // the quick look at each tool: {cur, left, home}
@@ -1498,6 +1505,9 @@ const Tour = (() => {
     return r;
   };
   const f1 = n => Math.round(n * 10) / 10;
+  const spot = () => { const s = step(); return JSON.stringify([s.target && rectOf(s.target()), s.panel && rectOf(s.panel())]); };
+  let placed = '';                                     // where things were when the card was last placed
+  const watch = window.ResizeObserver ? new ResizeObserver(() => { if (open && spot() !== placed) place(); }) : null;      // a menu opened, or a control changed size
   function arrowPath(S, E, j){                       // a straight hand-drawn line with a two-stroke head; j roughens the second boil frame
     const r = () => (Math.random() - 0.5) * 2 * j, s0 = {x: S.x + r(), y: S.y + r()}, e0 = {x: E.x + r(), y: E.y + r()};
     const tx = e0.x - s0.x, ty = e0.y - s0.y, tlen = Math.hypot(tx, ty) || 1, ux = tx / tlen, uy = ty / tlen;
@@ -1592,8 +1602,9 @@ const Tour = (() => {
   function place(){
     if (!open) return;
     const s = step(), vw = innerWidth, vh = innerHeight, cw = card.offsetWidth, ch = card.offsetHeight, T = s.target && rectOf(s.target());
-    tear(cw, ch);
-    const put = (l, t) => { card.style.left = f1(l) + 'px'; card.style.top = f1(t) + 'px'; };
+    placed = spot(); tear(cw, ch);
+    const put = (l, t) => { card.style.left = f1(l) + 'px'; card.style.top = f1(t) + 'px';
+      document.body.style.setProperty('--notetop', f1(t + ch + 12) + 'px'); document.body.style.setProperty('--noteright', f1(Math.max(12, vw - l - cw)) + 'px'); };
     arrow.style.display = ''; arrow.setAttribute('width', vw); arrow.setAttribute('height', vh); arrow.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
     const wash = R => (R ? '<defs><filter id="tourblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><mask id="tourmask" maskUnits="userSpaceOnUse" x="0" y="0" width="' + vw + '" height="' + vh + '"><rect width="' + vw + '" height="' + vh + '" fill="#fff"/><rect x="' + f1(R.left - 3) + '" y="' + f1(R.top - 3) + '" width="' + f1(R.right - R.left + 6) + '" height="' + f1(R.bottom - R.top + 6) + '" fill="#000" filter="url(#tourblur)"/></mask></defs>' : '')
       + '<rect class="wash" width="' + vw + '" height="' + vh + '"' + (R ? ' mask="url(#tourmask)"' : '') + '/><rect class="grey" width="' + vw + '" height="' + vh + '"/>';   // the page fades to the sketchbook's grey (same two layers as #bk and .bkbox); what is being explained stays dark on it
@@ -1611,6 +1622,13 @@ const Tour = (() => {
       l = cl(tcx - cw / 2, 12, vw - cw - 12); const sx = cl(tcx, l + 22, l + cw - 22);
       if (dir === 'above'){ t = T.top - GAP - ch; S = {x: sx, y: t + ch + 8}; E = {x: tcx, y: T.top - END}; }
       else { t = T.bottom + GAP; S = {x: sx, y: t - 8}; E = {x: tcx, y: T.bottom + END}; }
+    }
+    const P = s.panel && rectOf(s.panel());
+    if (P && l < P.right + 8 && l + cw > P.left - 8 && t < P.bottom + 8 && t + ch > P.top - 8){       // an open menu is kept clear where there is room: the card moves beside, above or below it, and the arrow goes
+      const tt = cl(P.top, 12, vh - ch - 12), ll = cl(P.right - cw, 12, vw - cw - 12);
+      const spots = [[P.right + 12, tt], [P.left - 12 - cw, tt], [ll, P.top - 12 - ch], [ll, P.bottom + 12]];
+      const [x, y] = spots.find(([x, y]) => x >= 8 && y >= 8 && x + cw <= vw - 8 && y + ch <= vh - 8) || [vw - cw - 8, vh - ch - 12];
+      put(x, y); arrow.innerHTML = wash(T); return;
     }
     put(l, t);
     if (s.tools && (dir === 'above' || dir === 'below')){
@@ -1633,10 +1651,13 @@ const Tour = (() => {
     next.textContent = last ? 'done' : 'next'; skip.style.visibility = last ? 'hidden' : '';
     card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
     card.classList.toggle('narrow', !!s.narrow);                                            // side-menu steps get a slim card
+    if (s.on) document.body.dataset.tour = s.on; else delete document.body.dataset.tour;      // the css lifts this step's own feature above the grey page
+    document.body.classList.remove('tourused');
     card.hidden = false; place();
+    if (watch){ watch.disconnect(); [s.target, s.panel].forEach(f => f && f().forEach(e => watch.observe(e))); }
   }
   function end(){
-    if (!open) return; stopWalk(); open = false; document.body.classList.remove('tourdraw'); card.hidden = true; arrow.style.display = 'none';
+    if (!open) return; stopWalk(); open = false; document.body.classList.remove('tourdraw', 'tourused'); delete document.body.dataset.tour; if (watch) watch.disconnect(); $('dl').append($('rnote')); card.hidden = true; arrow.style.display = 'none';
     try { localStorage.setItem(KEY, '1'); } catch (_) {}
   }
   function build(){
@@ -1650,6 +1671,9 @@ const Tour = (() => {
     document.body.append(arrow, card);
     next.addEventListener('click', advance);
     skip.addEventListener('click', end);
+    const used = () => { if (open) document.body.classList.add('tourused'); };             // some features only come up once they are used
+    document.addEventListener('click', e => { if (open && steps[idx].target && steps[idx].target().some(x => x.contains(e.target))) used(); }, true);
+    addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) used(); });
     addEventListener('toolpicked', e => { if (open && !walking && (walk || steps[idx].tools)) showTool(e.detail, true); });
     stage.addEventListener('pointerdown', () => { if (!open) return; document.body.classList.add('tourdraw'); if (walk) walk.home = walk.cur; clearTimeout(walkT); });      // drawing mid-tour: the ink layer comes up over the grey page, so marks stay clear while the rest stays faded, and the walk waits
     ['pointerup', 'pointercancel'].forEach(t => stage.addEventListener(t, () => { if (open) armWalk(); }));
@@ -1660,9 +1684,10 @@ const Tour = (() => {
     steps = STEPS.filter(s => (!s.target || rectOf(s.target())) && !(s.mode === 'big' && touch()));   // no gesture step on phones if (!steps.length) return;
     idx = 0; walk = null; open = true;
     const t = $('tapstart'); if (t) t.remove();                                           // the tour replaces the quick 'tap to start' prompt
+    document.body.append($('rnote'));                                                      // short messages sit under the card until the tour ends
     render(); if (focus) next.focus();
   }
-  addEventListener('keydown', e => { if (open && e.key === 'Escape') end(); });
+  addEventListener('keydown', e => { if (open && e.key === 'Escape' && !e.defaultPrevented && $('bk').hidden && $('pv').hidden) end(); });     // escape closes an open sketchbook or preview first
   addEventListener('resize', () => { if (open) requestAnimationFrame(place); });
   if (document.fonts) Promise.all(['800 28px Rokkitt', '400 15px "Courier Prime"', '700 15px "Courier Prime"'].map(f => document.fonts.load(f))).then(place, () => {});     // fetched early, and the card is refitted if they land while it is open
   $('helpbtn').addEventListener('click', () => { if (open) end(); else start(true); });
