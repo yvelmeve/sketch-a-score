@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=DM+Mono:ital,wght@0,300;0,400;1,300&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&amp;family=DM+Mono:ital,wght@0,300;0,400;1,300&amp;family=Rokkitt:wght@800&amp;display=swap" rel="stylesheet">
 <style>
 :root{
   /* Layout: one full-bleed sheet of paper; title top-left, tool strip bottom-centre. Single light world by choice. */
@@ -232,16 +232,17 @@ body .corner{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area
 #snd svg,#gridbtn svg,#save svg,#share svg{display:block}
 .corner .row{display:flex;flex-direction:column;align-items:flex-end;gap:0}
 #helpbtn svg{display:block}
-#tour{position:fixed;z-index:60;box-sizing:border-box;width:max-content;min-width:168px;max-width:min(320px,calc(100vw - 24px));padding:18px 18px 14px 20px;color:var(--char);font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:700;font-size:15px;letter-spacing:0;line-height:1.35}
+#tour{position:fixed;z-index:60;box-sizing:border-box;width:max-content;min-width:168px;max-width:min(320px,calc(100vw - 24px));padding:18px 18px 14px 20px;color:var(--char);font-family:'Courier Prime','Courier New',monospace;font-weight:700;font-size:15px;letter-spacing:0;line-height:1.35}
 #tour.narrow{width:152px;min-width:0;padding:15px 13px 12px 15px}
 #tour .torn{position:absolute;left:0;top:0;z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(-3px 4px 2px rgba(47,47,52,.12))}
 #tour .torn .sheet{fill:var(--paper)}
 #tour[hidden]{display:none}
 #tour.in{animation:tourPop .4s cubic-bezier(.3,1.5,.5,1) both}
 #tour .tl span{display:block;opacity:0;animation:tourIn .35s ease forwards}
-#tour .tl .big{font-size:24px;font-weight:800;line-height:1.35}
-#tour .tl .main{font-size:24px;font-weight:800;line-height:1.15;margin-bottom:4px}
-#tour.narrow .tl .main{font-size:20px}
+#tour .tl .big{font:800 28px/1.2 Rokkitt,Rockwell,serif}
+#tour .tl .main{font:800 28px/1.05 Rokkitt,Rockwell,serif;margin-bottom:4px}
+#tour .tl .sub{font-weight:400;line-height:1.3}
+#tour.narrow .tl .main{font-size:23px}
 @keyframes tourIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 @keyframes tourPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 #tour .tb{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:12px}
@@ -1663,6 +1664,7 @@ const Tour = (() => {
   }
   addEventListener('keydown', e => { if (open && e.key === 'Escape') end(); });
   addEventListener('resize', () => { if (open) requestAnimationFrame(place); });
+  if (document.fonts) Promise.all(['800 28px Rokkitt', '400 15px "Courier Prime"', '700 15px "Courier Prime"'].map(f => document.fonts.load(f))).then(place, () => {});     // fetched early, and the card is refitted if they land while it is open
   $('helpbtn').addEventListener('click', () => { if (open) end(); else start(true); });
   if (!/^#d=/.test(location.hash)) addEventListener('promptgone', e => {                // the tour opens on every load, except when a shared sketch is being opened
     if (steps.length) return;                                                            // already opened from the help button
