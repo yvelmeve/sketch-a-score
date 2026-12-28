@@ -261,6 +261,7 @@ body .corner{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area
 body.tourdraw #stage{position:absolute}
 body.tourdraw #stage canvas{pointer-events:none}
 body.tourdraw :is(#c,#o){z-index:59}
+body.tourgrid #grid{z-index:59}
 #tourarrow .grey{fill:var(--char);fill-opacity:.05;stroke:none}
 #tourarrow mask *{stroke:none}
 #tourarrow .f1,#tourarrow .f2{transform:none}
@@ -1477,7 +1478,7 @@ const Tour = (() => {
     {mode: 'head', target: q('#snd'), lines: () => ['mute / unmute']},
     {mode: 'head', target: q('#slwrap', '#bpmval'), lines: () => touch() ? ['speed in bpm'] : ['speed in bpm', 'drag or type a number']},
     {mode: 'head', target: q('#clear', '#undo', '#redo'), lines: () => ['clear, undo, redo']},
-    {mode: 'head', narrow: 1, target: q('#gridbtn'), lines: () => touch() ? ['grid'] : ['grid', 'key: g']},
+    {mode: 'head', narrow: 1, grid: 1, target: q('#gridbtn'), lines: () => touch() ? ['grid'] : ['grid', 'key: g']},
     {mode: 'head', narrow: 1, target: q('#bkbtn'), lines: () => ['your sketchbook']},
     {mode: 'head', narrow: 1, target: q('#rec'), lines: () => ['screen record']},
     {mode: 'head', narrow: 1, target: q('#save'), lines: () => ['save']},
@@ -1633,10 +1634,11 @@ const Tour = (() => {
     next.textContent = last ? 'done' : 'next'; skip.style.visibility = last ? 'hidden' : '';
     card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
     card.classList.toggle('narrow', !!s.narrow);                                            // side-menu steps get a slim card
+    document.body.classList.toggle('tourgrid', !!s.grid);                                   // on the grid's own step, the grid is lifted above the grey page
     card.hidden = false; place();
   }
   function end(){
-    if (!open) return; stopWalk(); open = false; document.body.classList.remove('tourdraw'); card.hidden = true; arrow.style.display = 'none';
+    if (!open) return; stopWalk(); open = false; document.body.classList.remove('tourdraw', 'tourgrid'); card.hidden = true; arrow.style.display = 'none';
     try { localStorage.setItem(KEY, '1'); } catch (_) {}
   }
   function build(){
